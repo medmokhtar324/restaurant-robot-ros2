@@ -11,8 +11,9 @@ navigation (slam_toolbox + Nav2) lancee 15 s apres, avec sa propre vue RViz 2.
 Commande : /cmd_vel (geometry_msgs/Twist). Odometrie : /odom. TF : odom -> base_footprint -> base_link.
 """
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, RegisterEventHandler, TimerAction
 from launch.conditions import IfCondition
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
@@ -25,10 +26,29 @@ def _include(pkg, file, args, **kw):
         launch_arguments=args.items(), **kw)
 
 
+def _est_spawner_diff_drive(action):
+    """Vrai pour le processus 'spawner diff_drive_controller' (lance par controllers.launch.py)."""
+    try:
+        return 'diff_drive_controller' in action.process_details['cmd']
+    except (AttributeError, KeyError, TypeError):
+        return False
+
+
 def generate_launch_description():
     world = LaunchConfiguration('world')
     rviz = LaunchConfiguration('rviz')
     nav = LaunchConfiguration('nav')
+
+    # RViz "simulation" (repere odom) seulement si la navigation n'est pas lancee.
+    # Il demarre quand le spawner du diff_drive_controller a fini (controleur actif) : le TF
+    # odom -> base_footprint existe alors deja, ce qui evite au demarrage le message
+    # "Message Filter dropping message: frame 'lidar_link' ... earlier than all the data in the transform cache"
+    # (course entre le premier /scan et le premier TF de l'odometrie ; use_sim_time est deja actif partout).
+    rviz_sim = Node(package='rviz2', executable='rviz2', output='screen',
+                    condition=IfCondition(PythonExpression(["'", rviz, "' == 'true' and '", nav, "' != 'true'"])),
+                    arguments=['-d', PathJoinSubstitution([FindPackageShare('restaurant_robot_bringup'), 'config', 'simulation.rviz'])],
+                    parameters=[{'use_sim_time': True}])
+
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='validation', description='validation | restaurant'),
         DeclareLaunchArgument('gui', default_value='true', description='Fenetre Gazebo'),
@@ -40,11 +60,7 @@ def generate_launch_description():
         # Les spawners attendent (60 s max) le controller_manager du plugin gz_ros2_control
         _include('restaurant_robot_control', 'controllers.launch.py', {}),
 
-        # RViz "simulation" (repere odom) seulement si la navigation n'est pas lancee
-        Node(package='rviz2', executable='rviz2', output='screen',
-             condition=IfCondition(PythonExpression(["'", rviz, "' == 'true' and '", nav, "' != 'true'"])),
-             arguments=['-d', PathJoinSubstitution([FindPackageShare('restaurant_robot_bringup'), 'config', 'simulation.rviz'])],
-             parameters=[{'use_sim_time': True}]),
+        RegisterEventHandler(OnProcessExit(target_action=_est_spawner_diff_drive, on_exit=[rviz_sim])),
 
         TimerAction(period=15.0, actions=[
             _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': 'true', 'rviz': rviz},

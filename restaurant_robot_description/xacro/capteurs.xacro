@@ -20,6 +20,13 @@
   <gazebo reference="lidar_link">
     <sensor name="lidar" type="gpu_lidar">
       <topic>scan</topic>
+      <!-- gz_frame_id : repere ecrit dans header.frame_id des messages (lu par gz-sensors 8).
+           A GARDER. Sans lui, lidar_link etant fusionne dans base_footprint (reduction des joints fixes),
+           le repere serait un nom interne Gazebo (nom de portee du capteur) inconnu du TF.
+           Avertissement attendu et SANS EFFET au chargement :
+             "XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] ..."
+           Le parseur sdformat ne connait pas cette balise propre a Gazebo, mais la recopie : elle est bien
+           appliquee (verifie : /scan a frame_id = lidar_link). -->
       <gz_frame_id>lidar_link</gz_frame_id>
       <update_rate>${lidar_rate}</update_rate>
       <always_on>true</always_on>
