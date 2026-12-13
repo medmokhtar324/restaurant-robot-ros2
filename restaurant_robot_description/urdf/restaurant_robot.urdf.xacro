@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+  Robot serveur autonome - REV-B (ENISO x NEXOR ROBOTICS)
+  Modele URDF/Xacro genere a partir de l'assemblage SolidWorks RS-000_Robot_Serveur_REV-B.
+
+  Arguments :
+    sim               true  -> ajoute ros2_control + plugins Gazebo Harmonic (simulation, ROS 2 Jazzy)
+                      false -> modele seul (affichage RViz 2)
+    controllers_file  chemin du YAML des controleurs (sim:=true ; vide = config par defaut du package control)
+
+  Generation manuelle :
+    xacro restaurant_robot.urdf.xacro sim:=false > /tmp/robot.urdf && check_urdf /tmp/robot.urdf
+-->
+<robot name="restaurant_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="sim" default="true"/>
+  <!-- vide = fichier par defaut du package restaurant_robot_control (resolu seulement si sim:=true) -->
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:property name="controllers_file" value="$(arg controllers_file)"/>
+
+  <!-- Donnees -->
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/geometrie_cao.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/params_provisoires.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/params_capteurs_provisoires.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/materiaux.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/macros.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/inertias_cao.xacro"/>
+
+  <!-- Structure -->
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/base.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/roues.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/roulettes.xacro"/>
+  <xacro:include filename="$(find restaurant_robot_description)/xacro/capteurs.xacro"/>
+
+  <!-- Simulation -->
+  <xacro:if value="$(arg sim)">
+    <xacro:include filename="$(find restaurant_robot_description)/xacro/ros2_control.xacro"/>
+    <xacro:include filename="$(find restaurant_robot_description)/xacro/gazebo.xacro"/>
+  </xacro:if>
+</robot>

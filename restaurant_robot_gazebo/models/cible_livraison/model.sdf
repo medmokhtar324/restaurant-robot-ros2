@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="cible_livraison">
+    <static>true</static>
+    <link name="cible">
+      <visual name="disque"><pose>0 0 0.001 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.002</length></cylinder></geometry>
+        <material><ambient>0.95 0.60 0.05 1</ambient><diffuse>0.95 0.60 0.05 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- Couleurs reprises de la macro de construction SolidWorks RS_Build_REV_B (SetColor). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <material name="rs_blanc"><color rgba="0.96 0.96 0.96 1"/></material>  <!-- coques ABS, tete -->
+  <material name="rs_noir"><color rgba="0.08 0.08 0.10 1"/></material>   <!-- coque arriere, plateaux, masque -->
+  <material name="rs_gris"><color rgba="0.60 0.60 0.62 1"/></material>   <!-- structure aluminium, composants internes -->
+  <material name="rs_led"><color rgba="0.10 0.85 1.00 1"/></material>    <!-- liseres et bande LED -->
+  <material name="rs_rouge"><color rgba="0.85 0.10 0.10 1"/></material>  <!-- arret d'urgence, boitier puissance -->
+  <material name="rs_roue"><color rgba="0.08 0.08 0.08 1"/></material>   <!-- bandages -->
+  <material name="rs_moteur"><color rgba="0.15 0.15 0.15 1"/></material> <!-- moto-reducteurs -->
+  <material name="rs_roulette"><color rgba="0.25 0.25 0.27 1"/></material>
+</robot>

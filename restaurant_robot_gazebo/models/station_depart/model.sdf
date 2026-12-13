@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="station_depart">
+    <static>true</static>
+    <link name="station">
+      <!-- Borne collee au mur, cote -X du modele ; le robot se gare devant, face a +X -->
+      <collision name="borne_col"><pose>-0.15 0 0.25 0 0 0</pose><geometry><box><size>0.30 0.60 0.50</size></box></geometry></collision>
+      <visual name="borne"><pose>-0.15 0 0.25 0 0 0</pose><geometry><box><size>0.30 0.60 0.50</size></box></geometry>
+        <material><ambient>0.05 0.55 0.25 1</ambient><diffuse>0.05 0.55 0.25 1</diffuse></material></visual>
+      <!-- Marquage au sol 0,80 x 0,80 m (visuel seul, sans collision) -->
+      <visual name="marquage"><pose>0.55 0 0.001 0 0 0</pose><geometry><box><size>0.80 0.80 0.002</size></box></geometry>
+        <material><ambient>0.05 0.55 0.25 1</ambient><diffuse>0.05 0.55 0.25 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+  Dimensions du robot serveur REV-B, relevees dans l'assemblage SolidWorks RS-000 (export STEP).
+  Toutes les valeurs sont en metres. Repere robot = repere CAO :
+  origine au sol au centre du robot, +X vers l'avant, +Y vers la gauche, +Z vers le haut (REP 103).
+  Statut des valeurs : voir le registre RS_Registre_exigences_hypotheses_REV-B (R01, R16, R17).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Roues motrices RS-113 : enveloppe D150 x 40 (hypothese R16) -->
+  <xacro:property name="wheel_radius"     value="0.075"/>   <!-- rayon (m) -->
+  <xacro:property name="wheel_width"      value="0.040"/>   <!-- largeur (m) -->
+  <xacro:property name="wheel_separation" value="0.420"/>   <!-- voie : entraxe des plans medians (m) -->
+  <xacro:property name="wheel_axle_z"     value="0.075"/>   <!-- hauteur de l'axe des roues (m) -->
+  <xacro:property name="wheel_axle_x"     value="0.0"/>     <!-- axe sur x = 0 : rotation sur place -->
+
+  <!-- Roulettes pivotantes RS-114 : galet D50, pivots en (+/-200 ; +/-150) mm (hypothese R17) -->
+  <xacro:property name="caster_x"      value="0.200"/>
+  <xacro:property name="caster_y"      value="0.150"/>
+  <xacro:property name="caster_radius" value="0.025"/>       <!-- rayon du galet = rayon de la sphere de contact -->
+
+  <!-- Volumes de collision : boites aux cotes des boites englobantes CAO (repere CAO, metres) -->
+  <!-- Base : coque RS-130 + capot/trappe, x -0.285..0.285, y -0.275..0.275, z 0.045..0.256 -->
+  <xacro:property name="body_x_min" value="-0.285"/> <xacro:property name="body_x_max" value="0.285"/>
+  <xacro:property name="body_y_half" value="0.275"/>
+  <xacro:property name="body_z_min" value="0.045"/>  <xacro:property name="body_z_max" value="0.256"/>
+  <!-- Pilier avant RS-211 : x 0.165..0.275, y +/-0.150, z 0.256..1.090 -->
+  <xacro:property name="pillar_x_min" value="0.165"/> <xacro:property name="pillar_x_max" value="0.275"/>
+  <xacro:property name="pillar_y_half" value="0.150"/>
+  <xacro:property name="pillar_z_min" value="0.256"/> <xacro:property name="pillar_z_max" value="1.090"/>
+  <!-- Coque arriere RS-218 : x -0.285..-0.245, y +/-0.240, z 0.256..1.100 -->
+  <xacro:property name="rear_x_min" value="-0.285"/> <xacro:property name="rear_x_max" value="-0.245"/>
+  <xacro:property name="rear_y_half" value="0.240"/>
+  <xacro:property name="rear_z_min" value="0.256"/>  <xacro:property name="rear_z_max" value="1.100"/>
+  <!-- Plateaux RS-213 (410 x 500 mm) : x -0.245..0.165, y +/-0.250, dessous a z = 0.280 / 0.510 / 0.710 / 0.910, ep. 0.020 -->
+  <xacro:property name="tray_x_min" value="-0.245"/> <xacro:property name="tray_x_max" value="0.165"/>
+  <xacro:property name="tray_y_half" value="0.250"/> <xacro:property name="tray_thickness" value="0.020"/>
+  <!-- Tete RS-310 : x 0.095..0.275, y +/-0.170, z 1.090..1.290 -->
+  <xacro:property name="head_x_min" value="0.095"/>  <xacro:property name="head_x_max" value="0.275"/>
+  <xacro:property name="head_y_half" value="0.170"/>
+  <xacro:property name="head_z_min" value="1.090"/>  <xacro:property name="head_z_max" value="1.290"/>
+  <!-- Anse arriere RS-318 : x -0.285..0.095, y +/-0.070, z 1.100..1.245 -->
+  <xacro:property name="handle_x_min" value="-0.285"/> <xacro:property name="handle_x_max" value="0.095"/>
+  <xacro:property name="handle_y_half" value="0.070"/>
+  <xacro:property name="handle_z_min" value="1.100"/>  <xacro:property name="handle_z_max" value="1.245"/>
+
+  <!-- Reperes capteurs (phase 2) : centres / faces avant des enveloppes CAO -->
+  <xacro:property name="lidar_x" value="0.200"/> <xacro:property name="lidar_z" value="0.165"/>       <!-- RS-119, centre de l'enveloppe z 0.135..0.195 -->
+  <xacro:property name="depth_cam_x" value="0.271"/> <xacro:property name="depth_cam_z" value="0.2125"/> <!-- RS-135, face avant -->
+  <xacro:property name="rgb_cam_x" value="0.270"/> <xacro:property name="rgb_cam_z" value="1.055"/>     <!-- RS-216, face avant -->
+</robot>

@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!--
+  Roues motrices et suspension.
+  Chaine : base_link -(glissiere Z, ressort)-> <cote>_suspension_link -(continue Y)-> <cote>_wheel_link
+  - <cote>_suspension_link porte le moto-reducteur RS-112 (2,5 kg estimes), suppose solidaire de la roue.
+  - <cote>_wheel_link porte la roue RS-113 (1,2 kg estimes), D150 x 40.
+  La position articulaire 0 de la glissiere correspond a la position CAO (roue posee au sol).
+  Le ressort est precontraint : sa position de repos est a -suspension_preload (roue poussee vers le sol).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="drive_wheel" params="side reflect">
+
+    <!-- Glissiere verticale de suspension (passive, simulee par Gazebo) -->
+    <joint name="${side}_suspension_joint" type="prismatic">
+      <parent link="base_link"/>
+      <child link="${side}_suspension_link"/>
+      <origin xyz="${wheel_axle_x} ${reflect * wheel_separation / 2} 0" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-suspension_travel}" upper="${suspension_travel}" effort="1000" velocity="1.0"/>
+      <dynamics damping="${suspension_damping}" friction="0.0"/>
+    </joint>
+
+    <link name="${side}_suspension_link">
+      <xacro:visual_mesh file="${side}_suspension.stl" material="rs_moteur"/>
+      <xacro:call macro="inertial_${side}_suspension"/>
+    </link>
+
+    <!-- Rotation de la roue, commandee en vitesse par ros2_control -->
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="${side}_suspension_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="${motor_max_effort}" velocity="${motor_max_velocity}"/>
+      <dynamics damping="0.0" friction="0.0"/>
+    </joint>
+
+    <link name="${side}_wheel_link">
+      <xacro:visual_mesh file="${side}_wheel.stl" material="rs_roue"/>
+      <!-- Collision : cylindre exact D150 x 40, axe aligne sur Y -->
+      <collision name="col_roue">
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:call macro="inertial_${side}_wheel"/>
+    </link>
+
+    <!-- Proprietes Gazebo (balises URDF converties en SDF par sdformat) -->
+    <gazebo reference="${side}_suspension_joint">
+      <implicitSpringDamper>true</implicitSpringDamper>
+      <springStiffness>${suspension_stiffness}</springStiffness>
+      <springReference>${-suspension_preload}</springReference>
+    </gazebo>
+    <gazebo reference="${side}_wheel_link">
+      <mu1>${wheel_mu}</mu1>
+      <mu2>${wheel_mu}</mu2>
+      <kp>${wheel_kp}</kp>
+      <kd>${wheel_kd}</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.1</maxVel>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:drive_wheel side="left"  reflect="1"/>
+  <xacro:drive_wheel side="right" reflect="-1"/>
+</robot>

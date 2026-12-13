@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- Macros utilitaires. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Bloc <inertial> : masse, centre de masse (repere du lien) et tenseur d'inertie au CdG.
+       Les valeurs passees viennent de inertias_cao.xacro (genere depuis le STEP). -->
+  <xacro:macro name="inertial_block" params="m x y z ixx iyy izz ixy ixz iyz">
+    <inertial>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" iyy="${iyy}" iyz="${iyz}" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Boite de collision donnee par ses bornes dans le repere CAO (metres),
+       pour un lien dont l'origine est en (0, 0, oz) dans ce meme repere. -->
+  <xacro:macro name="collision_box" params="name x0 x1 y0 y1 z0 z1 oz">
+    <collision name="${name}">
+      <origin xyz="${(x0 + x1) / 2} ${(y0 + y1) / 2} ${(z0 + z1) / 2 - oz}" rpy="0 0 0"/>
+      <geometry><box size="${x1 - x0} ${y1 - y0} ${z1 - z0}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <!-- Maillage visuel (STL en metres, deja exprime dans le repere du lien). -->
+  <xacro:macro name="visual_mesh" params="file material">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="package://restaurant_robot_description/meshes/${file}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+  </xacro:macro>
+</robot>

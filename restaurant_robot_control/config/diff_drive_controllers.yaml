@@ -1,0 +1,74 @@
+# Configuration ros2_control du robot serveur REV-B (ROS 2 Jazzy, Gazebo Harmonic / gz_ros2_control).
+# Chargee par le plugin gz_ros2_control (voir restaurant_robot_description/xacro/gazebo.xacro).
+#
+# Geometrie : valeurs CAO REV-B (hypotheses R16 du registre).
+# Limites de mouvement : PROVISOIRES (moto-reducteurs non choisis) - a mettre a jour avec les
+# references definitives, en coherence avec restaurant_robot_description/xacro/params_provisoires.xacro.
+#
+# Sujets (Jazzy) : le diff_drive_controller attend un geometry_msgs/TwistStamped sur
+# /diff_drive_controller/cmd_vel et publie /diff_drive_controller/odom. Le noeud
+# restaurant_robot_control/cmd_vel_relais.py fait le lien avec /cmd_vel (Twist) et /odom.
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100            # Hz, boucle de commande
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+joint_state_broadcaster:
+  ros__parameters:
+    use_sim_time: true
+
+diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # --- Geometrie (CAO REV-B) ---
+    wheel_separation: 0.420     # m, voie (entraxe des plans medians des roues RS-113)
+    wheel_radius: 0.075         # m, roue D150
+    wheels_per_side: 1
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    # --- Odometrie et TF ---
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    tf_frame_prefix_enable: false   # reperes "odom" et "base_footprint" sans prefixe
+    publish_rate: 50.0          # Hz, /odom et TF odom -> base_footprint
+    enable_odom_tf: true
+    open_loop: false            # odometrie a partir des positions mesurees des roues
+    position_feedback: true
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.01]
+
+    # --- Commande ---
+    cmd_vel_timeout: 0.5        # s : arret si plus de consigne
+
+    # --- Limites PROVISOIRES ---
+    # Vitesse max 1,2 m/s (registre R06, a verifier). Marche arriere limitee a 0,5 m/s (choix provisoire).
+    # Accelerations bien en dessous des limites de basculement du bilan REV-B
+    # (5,2 m/s2 a vide ; 2,2 m/s2 avec charge excentree).
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.2
+    linear.x.min_velocity: -0.5
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 0.8
+    linear.x.min_acceleration: -1.0
+    linear.x.has_jerk_limits: false
+
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 1.5     # rad/s
+    angular.z.min_velocity: -1.5
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 2.0
+    angular.z.min_acceleration: -2.0
+    angular.z.has_jerk_limits: false

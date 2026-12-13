@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="chaise">
+    <static>true</static>
+    <link name="chaise">
+      <collision name="assise_col"><pose>0 0 0.44 0 0 0</pose><geometry><box><size>0.45 0.45 0.03</size></box></geometry></collision>
+      <visual name="assise"><pose>0 0 0.44 0 0 0</pose><geometry><box><size>0.45 0.45 0.03</size></box></geometry>
+        <material><ambient>0.30 0.20 0.12 1</ambient><diffuse>0.30 0.20 0.12 1</diffuse></material></visual>
+      <!-- Dossier cote -X du modele (le tourner pour faire face a la table) -->
+      <collision name="dossier_col"><pose>-0.21 0 0.68 0 0 0</pose><geometry><box><size>0.03 0.45 0.45</size></box></geometry></collision>
+      <visual name="dossier"><pose>-0.21 0 0.68 0 0 0</pose><geometry><box><size>0.03 0.45 0.45</size></box></geometry>
+        <material><ambient>0.30 0.20 0.12 1</ambient><diffuse>0.30 0.20 0.12 1</diffuse></material></visual>
+      <!-- 4 pieds 0,03 x 0,03 m -->
+      <collision name="pied1_col"><pose>0.20 0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></collision>
+      <collision name="pied2_col"><pose>0.20 -0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></collision>
+      <collision name="pied3_col"><pose>-0.20 0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></collision>
+      <collision name="pied4_col"><pose>-0.20 -0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></collision>
+      <visual name="pied1"><pose>0.20 0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></visual>
+      <visual name="pied2"><pose>0.20 -0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></visual>
+      <visual name="pied3"><pose>-0.20 0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></visual>
+      <visual name="pied4"><pose>-0.20 -0.20 0.215 0 0 0</pose><geometry><box><size>0.03 0.03 0.43</size></box></geometry></visual>
+    </link>
+  </model>
+</sdf>

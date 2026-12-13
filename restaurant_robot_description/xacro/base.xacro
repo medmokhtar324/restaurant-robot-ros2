@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!--
+  base_footprint : au sol, a l'aplomb du centre du robot (= origine CAO).
+  base_link      : sur l'axe des roues motrices (z = 75 mm). Il regroupe toutes les pieces FIXES de
+                   l'assemblage REV-B : chassis, coques, colonnes, 4 plateaux, tete, batterie, electronique,
+                   enveloppes capteurs (les moto-reducteurs, roues et roulettes ont leurs propres liens).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_axle_z}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <!-- Visuels : un STL par groupe de couleur, exprimes dans le repere base_link -->
+    <xacro:visual_mesh file="base_blanc.stl" material="rs_blanc"/>
+    <xacro:visual_mesh file="base_noir.stl"  material="rs_noir"/>
+    <xacro:visual_mesh file="base_gris.stl"  material="rs_gris"/>
+    <xacro:visual_mesh file="base_led.stl"   material="rs_led"/>
+    <xacro:visual_mesh file="base_rouge.stl" material="rs_rouge"/>
+
+    <!-- Collisions simplifiees : boites aux cotes CAO (voir geometrie_cao.xacro) -->
+    <xacro:collision_box name="col_base" oz="${wheel_axle_z}"
+      x0="${body_x_min}" x1="${body_x_max}" y0="${-body_y_half}" y1="${body_y_half}" z0="${body_z_min}" z1="${body_z_max}"/>
+    <xacro:collision_box name="col_pilier_avant" oz="${wheel_axle_z}"
+      x0="${pillar_x_min}" x1="${pillar_x_max}" y0="${-pillar_y_half}" y1="${pillar_y_half}" z0="${pillar_z_min}" z1="${pillar_z_max}"/>
+    <xacro:collision_box name="col_coque_arriere" oz="${wheel_axle_z}"
+      x0="${rear_x_min}" x1="${rear_x_max}" y0="${-rear_y_half}" y1="${rear_y_half}" z0="${rear_z_min}" z1="${rear_z_max}"/>
+    <xacro:collision_box name="col_plateau_1" oz="${wheel_axle_z}"
+      x0="${tray_x_min}" x1="${tray_x_max}" y0="${-tray_y_half}" y1="${tray_y_half}" z0="0.280" z1="${0.280 + tray_thickness}"/>
+    <xacro:collision_box name="col_plateau_2" oz="${wheel_axle_z}"
+      x0="${tray_x_min}" x1="${tray_x_max}" y0="${-tray_y_half}" y1="${tray_y_half}" z0="0.510" z1="${0.510 + tray_thickness}"/>
+    <xacro:collision_box name="col_plateau_3" oz="${wheel_axle_z}"
+      x0="${tray_x_min}" x1="${tray_x_max}" y0="${-tray_y_half}" y1="${tray_y_half}" z0="0.710" z1="${0.710 + tray_thickness}"/>
+    <xacro:collision_box name="col_plateau_4" oz="${wheel_axle_z}"
+      x0="${tray_x_min}" x1="${tray_x_max}" y0="${-tray_y_half}" y1="${tray_y_half}" z0="0.910" z1="${0.910 + tray_thickness}"/>
+    <xacro:collision_box name="col_tete" oz="${wheel_axle_z}"
+      x0="${head_x_min}" x1="${head_x_max}" y0="${-head_y_half}" y1="${head_y_half}" z0="${head_z_min}" z1="${head_z_max}"/>
+    <xacro:collision_box name="col_anse" oz="${wheel_axle_z}"
+      x0="${handle_x_min}" x1="${handle_x_max}" y0="${-handle_y_half}" y1="${handle_y_half}" z0="${handle_z_min}" z1="${handle_z_max}"/>
+
+    <!-- Inertie calculee depuis le STEP (PROVISOIRE : 41 % de masse estimee) -->
+    <xacro:inertial_base/>
+  </link>
+</robot>

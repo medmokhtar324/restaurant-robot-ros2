@@ -1,0 +1,8 @@
+# Points remarquables du monde restaurant.world (repere "map" = repere du monde Gazebo, metres, radians).
+# Utilises par le lancement (pose d'apparition) et, en phase 2, par les missions de livraison.
+station_depart:   {x: -6.15, y: 0.0, yaw: 0.0}     # robot gare devant la borne, face a +X
+livraisons:
+  livraison_1_table_1: {x: -2.85, y: -3.0, yaw: 0.0}
+  livraison_2_table_5: {x: -0.10, y:  0.0, yaw: 0.0}
+  livraison_3_table_7: {x:  2.65, y: -3.0, yaw: 0.0}
+  livraison_4_table_9: {x:  2.65, y:  3.0, yaw: 0.0}

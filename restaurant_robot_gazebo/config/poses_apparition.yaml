@@ -1,0 +1,4 @@
+# Pose d'apparition du robot dans chaque monde (metres, radians).
+# z = 0.01 : le robot est lache 1 cm au-dessus du sol (evite une interpenetration initiale).
+validation: {x: 0.0,   y: 0.0, z: 0.01, yaw: 0.0}
+restaurant: {x: -6.15, y: 0.0, z: 0.01, yaw: 0.0}

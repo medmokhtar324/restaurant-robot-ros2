@@ -1,0 +1,21 @@
+# Pont ros_gz_bridge entre Gazebo Harmonic et ROS 2 Jazzy.
+# GZ_TO_ROS : sujet Gazebo -> sujet ROS.
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# LiDAR RS-119 simule (gpu_lidar, champ +/-68 deg)
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# Verite terrain (systeme OdometryPublisher) : sert aux essais de validation
+- ros_topic_name: "/ground_truth/odom"
+  gz_topic_name: "/ground_truth/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS

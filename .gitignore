@@ -1,0 +1,14 @@
+# Artefacts colcon (normalement hors de src/, par securite)
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+# Editeurs / divers
+.vscode/
+*.swp
+*~
+# Cartes temporaires (les cartes validees sont ajoutees explicitement)
+frames_*.gv
+frames_*.pdf

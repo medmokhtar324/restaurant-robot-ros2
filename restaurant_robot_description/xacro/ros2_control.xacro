@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+  Interface ros2_control pour Gazebo Harmonic (gz_ros2_control, ROS 2 Jazzy).
+  Roues motrices : commande en vitesse (rad/s), retours position + vitesse.
+  Glissieres de suspension : PASSIVES (ressort simule par Gazebo) ; declarees ici en lecture seule
+  (aucune interface de commande) pour que joint_state_broadcaster publie leur position sur
+  /joint_states -> robot_state_publisher peut alors publier les TF des roues.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="wheel_interface" params="joint">
+    <joint name="${joint}">
+      <command_interface name="velocity">
+        <param name="min">${-motor_max_velocity}</param>
+        <param name="max">${motor_max_velocity}</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:wheel_interface joint="left_wheel_joint"/>
+    <xacro:wheel_interface joint="right_wheel_joint"/>
+    <joint name="left_suspension_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_suspension_joint">
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

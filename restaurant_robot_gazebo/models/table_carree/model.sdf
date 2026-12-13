@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="table_carree">
+    <static>true</static>
+    <link name="table">
+      <!-- Plateau 0,80 x 0,80 x 0,04 m, dessus a 0,75 m -->
+      <collision name="plateau_col"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>0.80 0.80 0.04</size></box></geometry></collision>
+      <visual name="plateau"><pose>0 0 0.73 0 0 0</pose><geometry><box><size>0.80 0.80 0.04</size></box></geometry>
+        <material><ambient>0.55 0.36 0.20 1</ambient><diffuse>0.55 0.36 0.20 1</diffuse></material></visual>
+      <!-- Pied central D0,08 + embase D0,50 : obstacle visible par un LiDAR bas -->
+      <collision name="pied_col"><pose>0 0 0.36 0 0 0</pose><geometry><cylinder><radius>0.04</radius><length>0.70</length></cylinder></geometry></collision>
+      <visual name="pied"><pose>0 0 0.36 0 0 0</pose><geometry><cylinder><radius>0.04</radius><length>0.70</length></cylinder></geometry>
+        <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material></visual>
+      <collision name="embase_col"><pose>0 0 0.01 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.02</length></cylinder></geometry></collision>
+      <visual name="embase"><pose>0 0 0.01 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>0.02</length></cylinder></geometry>
+        <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material></visual>
+    </link>
+  </model>
+</sdf>

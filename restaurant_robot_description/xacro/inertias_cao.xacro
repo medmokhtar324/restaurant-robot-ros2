@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<!-- FICHIER GENERE AUTOMATIQUEMENT par tools/gen_inertias.py - ne pas editer a la main.
+     Source : STEP RS-000_Robot_Serveur_REV-B (geometrie CAO) + RS_Bilan_masse_stabilite_REV-B.json.
+     Pieces fabriquees : masse = volume CAO x masse volumique.
+     Pieces achetees (enveloppes) + forfait cablage 2,5 kg : masses ESTIMEES -> valeurs PROVISOIRES.
+     Masse totale : 56.889 kg ; CdG CAO (mm) : [-12.3, 0.7, 390.0]
+     Unites SI ; CdG exprime dans le repere de chaque lien ; tenseur au CdG. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- base_link -->
+  <xacro:property name="base_mass" value="47.6892"/>
+  <xacro:property name="base_com_x" value="-0.01492"/>
+  <xacro:property name="base_com_y" value="0.00077"/>
+  <xacro:property name="base_com_z" value="0.37608"/>
+  <xacro:property name="base_ixx" value="6.86205"/>
+  <xacro:property name="base_iyy" value="7.70987"/>
+  <xacro:property name="base_izz" value="1.99272"/>
+  <xacro:property name="base_ixy" value="0.00520238"/>
+  <xacro:property name="base_ixz" value="-0.192262"/>
+  <xacro:property name="base_iyz" value="0.00805064"/>
+  <xacro:macro name="inertial_base">
+    <xacro:inertial_block m="${base_mass}" x="${base_com_x}" y="${base_com_y}" z="${base_com_z}"
+      ixx="${base_ixx}" iyy="${base_iyy}" izz="${base_izz}" ixy="${base_ixy}" ixz="${base_ixz}" iyz="${base_iyz}"/>
+  </xacro:macro>
+  <!-- left_suspension_link -->
+  <xacro:property name="left_suspension_mass" value="2.5"/>
+  <xacro:property name="left_suspension_com_x" value="0"/>
+  <xacro:property name="left_suspension_com_y" value="-0.08"/>
+  <xacro:property name="left_suspension_com_z" value="0"/>
+  <xacro:property name="left_suspension_ixx" value="0.00276396"/>
+  <xacro:property name="left_suspension_iyy" value="0.00136125"/>
+  <xacro:property name="left_suspension_izz" value="0.00276396"/>
+  <xacro:property name="left_suspension_ixy" value="0"/>
+  <xacro:property name="left_suspension_ixz" value="0"/>
+  <xacro:property name="left_suspension_iyz" value="0"/>
+  <xacro:macro name="inertial_left_suspension">
+    <xacro:inertial_block m="${left_suspension_mass}" x="${left_suspension_com_x}" y="${left_suspension_com_y}" z="${left_suspension_com_z}"
+      ixx="${left_suspension_ixx}" iyy="${left_suspension_iyy}" izz="${left_suspension_izz}" ixy="${left_suspension_ixy}" ixz="${left_suspension_ixz}" iyz="${left_suspension_iyz}"/>
+  </xacro:macro>
+  <!-- left_wheel_link -->
+  <xacro:property name="left_wheel_mass" value="1.2"/>
+  <xacro:property name="left_wheel_com_x" value="0"/>
+  <xacro:property name="left_wheel_com_y" value="0.00017"/>
+  <xacro:property name="left_wheel_com_z" value="0"/>
+  <xacro:property name="left_wheel_ixx" value="0.00194745"/>
+  <xacro:property name="left_wheel_iyy" value="0.00362922"/>
+  <xacro:property name="left_wheel_izz" value="0.00194745"/>
+  <xacro:property name="left_wheel_ixy" value="0"/>
+  <xacro:property name="left_wheel_ixz" value="0"/>
+  <xacro:property name="left_wheel_iyz" value="0"/>
+  <xacro:macro name="inertial_left_wheel">
+    <xacro:inertial_block m="${left_wheel_mass}" x="${left_wheel_com_x}" y="${left_wheel_com_y}" z="${left_wheel_com_z}"
+      ixx="${left_wheel_ixx}" iyy="${left_wheel_iyy}" izz="${left_wheel_izz}" ixy="${left_wheel_ixy}" ixz="${left_wheel_ixz}" iyz="${left_wheel_iyz}"/>
+  </xacro:macro>
+  <!-- right_suspension_link -->
+  <xacro:property name="right_suspension_mass" value="2.5"/>
+  <xacro:property name="right_suspension_com_x" value="0"/>
+  <xacro:property name="right_suspension_com_y" value="0.08"/>
+  <xacro:property name="right_suspension_com_z" value="0"/>
+  <xacro:property name="right_suspension_ixx" value="0.00276396"/>
+  <xacro:property name="right_suspension_iyy" value="0.00136125"/>
+  <xacro:property name="right_suspension_izz" value="0.00276396"/>
+  <xacro:property name="right_suspension_ixy" value="0"/>
+  <xacro:property name="right_suspension_ixz" value="0"/>
+  <xacro:property name="right_suspension_iyz" value="0"/>
+  <xacro:macro name="inertial_right_suspension">
+    <xacro:inertial_block m="${right_suspension_mass}" x="${right_suspension_com_x}" y="${right_suspension_com_y}" z="${right_suspension_com_z}"
+      ixx="${right_suspension_ixx}" iyy="${right_suspension_iyy}" izz="${right_suspension_izz}" ixy="${right_suspension_ixy}" ixz="${right_suspension_ixz}" iyz="${right_suspension_iyz}"/>
+  </xacro:macro>
+  <!-- right_wheel_link -->
+  <xacro:property name="right_wheel_mass" value="1.2"/>
+  <xacro:property name="right_wheel_com_x" value="0"/>
+  <xacro:property name="right_wheel_com_y" value="0.00017"/>
+  <xacro:property name="right_wheel_com_z" value="0"/>
+  <xacro:property name="right_wheel_ixx" value="0.00194745"/>
+  <xacro:property name="right_wheel_iyy" value="0.00362922"/>
+  <xacro:property name="right_wheel_izz" value="0.00194745"/>
+  <xacro:property name="right_wheel_ixy" value="0"/>
+  <xacro:property name="right_wheel_ixz" value="0"/>
+  <xacro:property name="right_wheel_iyz" value="0"/>
+  <xacro:macro name="inertial_right_wheel">
+    <xacro:inertial_block m="${right_wheel_mass}" x="${right_wheel_com_x}" y="${right_wheel_com_y}" z="${right_wheel_com_z}"
+      ixx="${right_wheel_ixx}" iyy="${right_wheel_iyy}" izz="${right_wheel_izz}" ixy="${right_wheel_ixy}" ixz="${right_wheel_ixz}" iyz="${right_wheel_iyz}"/>
+  </xacro:macro>
+  <!-- caster_front_left_link -->
+  <xacro:property name="caster_front_left_mass" value="0.45"/>
+  <xacro:property name="caster_front_left_com_x" value="0.00459"/>
+  <xacro:property name="caster_front_left_com_y" value="0"/>
+  <xacro:property name="caster_front_left_com_z" value="0.04094"/>
+  <xacro:property name="caster_front_left_ixx" value="0.000650628"/>
+  <xacro:property name="caster_front_left_iyy" value="0.000676449"/>
+  <xacro:property name="caster_front_left_izz" value="0.000153688"/>
+  <xacro:property name="caster_front_left_ixy" value="0"/>
+  <xacro:property name="caster_front_left_ixz" value="7.08086e-05"/>
+  <xacro:property name="caster_front_left_iyz" value="0"/>
+  <xacro:macro name="inertial_caster_front_left">
+    <xacro:inertial_block m="${caster_front_left_mass}" x="${caster_front_left_com_x}" y="${caster_front_left_com_y}" z="${caster_front_left_com_z}"
+      ixx="${caster_front_left_ixx}" iyy="${caster_front_left_iyy}" izz="${caster_front_left_izz}" ixy="${caster_front_left_ixy}" ixz="${caster_front_left_ixz}" iyz="${caster_front_left_iyz}"/>
+  </xacro:macro>
+  <!-- caster_front_right_link -->
+  <xacro:property name="caster_front_right_mass" value="0.45"/>
+  <xacro:property name="caster_front_right_com_x" value="0.00459"/>
+  <xacro:property name="caster_front_right_com_y" value="0"/>
+  <xacro:property name="caster_front_right_com_z" value="0.04094"/>
+  <xacro:property name="caster_front_right_ixx" value="0.000650628"/>
+  <xacro:property name="caster_front_right_iyy" value="0.000676449"/>
+  <xacro:property name="caster_front_right_izz" value="0.000153688"/>
+  <xacro:property name="caster_front_right_ixy" value="0"/>
+  <xacro:property name="caster_front_right_ixz" value="7.08086e-05"/>
+  <xacro:property name="caster_front_right_iyz" value="0"/>
+  <xacro:macro name="inertial_caster_front_right">
+    <xacro:inertial_block m="${caster_front_right_mass}" x="${caster_front_right_com_x}" y="${caster_front_right_com_y}" z="${caster_front_right_com_z}"
+      ixx="${caster_front_right_ixx}" iyy="${caster_front_right_iyy}" izz="${caster_front_right_izz}" ixy="${caster_front_right_ixy}" ixz="${caster_front_right_ixz}" iyz="${caster_front_right_iyz}"/>
+  </xacro:macro>
+  <!-- caster_rear_left_link -->
+  <xacro:property name="caster_rear_left_mass" value="0.45"/>
+  <xacro:property name="caster_rear_left_com_x" value="0.00459"/>
+  <xacro:property name="caster_rear_left_com_y" value="0"/>
+  <xacro:property name="caster_rear_left_com_z" value="0.04094"/>
+  <xacro:property name="caster_rear_left_ixx" value="0.000650628"/>
+  <xacro:property name="caster_rear_left_iyy" value="0.000676449"/>
+  <xacro:property name="caster_rear_left_izz" value="0.000153688"/>
+  <xacro:property name="caster_rear_left_ixy" value="0"/>
+  <xacro:property name="caster_rear_left_ixz" value="7.08086e-05"/>
+  <xacro:property name="caster_rear_left_iyz" value="0"/>
+  <xacro:macro name="inertial_caster_rear_left">
+    <xacro:inertial_block m="${caster_rear_left_mass}" x="${caster_rear_left_com_x}" y="${caster_rear_left_com_y}" z="${caster_rear_left_com_z}"
+      ixx="${caster_rear_left_ixx}" iyy="${caster_rear_left_iyy}" izz="${caster_rear_left_izz}" ixy="${caster_rear_left_ixy}" ixz="${caster_rear_left_ixz}" iyz="${caster_rear_left_iyz}"/>
+  </xacro:macro>
+  <!-- caster_rear_right_link -->
+  <xacro:property name="caster_rear_right_mass" value="0.45"/>
+  <xacro:property name="caster_rear_right_com_x" value="0.00459"/>
+  <xacro:property name="caster_rear_right_com_y" value="0"/>
+  <xacro:property name="caster_rear_right_com_z" value="0.04094"/>
+  <xacro:property name="caster_rear_right_ixx" value="0.000650628"/>
+  <xacro:property name="caster_rear_right_iyy" value="0.000676449"/>
+  <xacro:property name="caster_rear_right_izz" value="0.000153688"/>
+  <xacro:property name="caster_rear_right_ixy" value="0"/>
+  <xacro:property name="caster_rear_right_ixz" value="7.08086e-05"/>
+  <xacro:property name="caster_rear_right_iyz" value="0"/>
+  <xacro:macro name="inertial_caster_rear_right">
+    <xacro:inertial_block m="${caster_rear_right_mass}" x="${caster_rear_right_com_x}" y="${caster_rear_right_com_y}" z="${caster_rear_right_com_z}"
+      ixx="${caster_rear_right_ixx}" iyy="${caster_rear_right_iyy}" izz="${caster_rear_right_izz}" ixy="${caster_rear_right_ixy}" ixz="${caster_rear_right_ixz}" iyz="${caster_rear_right_iyz}"/>
+  </xacro:macro>
+</robot>

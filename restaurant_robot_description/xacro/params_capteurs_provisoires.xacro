@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+  PARAMETRES PROVISOIRES DES CAPTEURS SIMULES
+  La reference du LiDAR RS-119 n'est pas choisie : portee, resolution, frequence et bruit ci-dessous
+  sont des valeurs typiques de LiDAR 2D d'interieur, a remplacer par la fiche technique reelle.
+
+  Champ de vision : DONNEE CAO. Un lancer de rayons sur la geometrie REV-B (verif/champ_lidar.py)
+  montre que le LiDAR ne voit l'exterieur qu'entre -69 deg et +69 deg (ouverture du portique avant
+  RS-123) ; au-dela, ses rayons touchent la coque a 0,10-0,31 m. On simule donc +/-68 deg.
+  Consequence : le robot est AVEUGLE vers l'arriere et sur les cotes (a compenser en phase 2 par
+  les cameras de profondeur ou une ouverture de coque plus large).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="lidar_fov_half_deg" value="68"/>     <!-- CAO -->
+  <xacro:property name="lidar_samples"      value="273"/>    <!-- 0,5 deg par point, PROVISOIRE -->
+  <xacro:property name="lidar_rate"         value="10"/>     <!-- Hz, PROVISOIRE -->
+  <xacro:property name="lidar_range_min"    value="0.12"/>   <!-- m, PROVISOIRE -->
+  <xacro:property name="lidar_range_max"    value="12.0"/>   <!-- m, PROVISOIRE -->
+  <xacro:property name="lidar_noise_std"    value="0.01"/>   <!-- m, PROVISOIRE -->
+</robot>

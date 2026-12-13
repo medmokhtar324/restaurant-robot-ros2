@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+  PARAMETRES PROVISOIRES DE SIMULATION (REV-B)
+  ============================================
+  Ces valeurs ne sont PAS des caracteristiques de composants reels. Elles servent uniquement a
+  faire fonctionner la simulation en attendant le choix des moto-reducteurs, de la suspension et
+  des bandages. Les remplacer ici quand les references definitives sont connues : rien d'autre
+  n'est a modifier dans les fichiers xacro.
+  Les limites du controleur differentiel (vitesse, acceleration du robot) sont dans
+  restaurant_robot_control/config/diff_drive_controllers.yaml.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Moto-reducteurs (RS-112 = enveloppe, reference non choisie) ===== -->
+  <!-- Vitesse lineaire max souhaitee : 1,2 m/s (registre R06, PDF BellaBot a verifier).
+       Vitesse de roue correspondante : 1,2 / 0,075 = 16 rad/s (153 tr/min).
+       Avec la rotation simultanee (1,5 rad/s max, cf. controleur) : (1,2 + 1,5 x 0,21) / 0,075 = 20,2 rad/s.
+       -> limite de vitesse articulaire provisoire : 21 rad/s. -->
+  <xacro:property name="motor_max_velocity" value="21.0"/>   <!-- rad/s, PROVISOIRE -->
+  <!-- Couple : a determiner. Ordre de grandeur pour 97 kg (robot + 4 x 10 kg), 0,5 m/s2, pente 5 deg,
+       resistance au roulement 2 % : (97x0,5 + 97x9,81x(sin5 + 0,02)) / 2 x 0,075 = 5,6 N.m par roue.
+       NB : avec gz_ros2_control (Gazebo Harmonic), la consigne de vitesse est appliquee directement
+       a l'articulation (moteur ideal) ; cette limite d'effort est donc informative. -->
+  <xacro:property name="motor_max_effort" value="10.0"/>     <!-- N.m, PROVISOIRE -->
+
+  <!-- ===== Suspension des roues motrices (absente de la CAO REV-B, cf. registre R17) ===== -->
+  <!-- Liaison glissiere verticale + ressort precontraint. Le moto-reducteur est suppose solidaire
+       de la roue suspendue. Dimensionnement provisoire : chaque roue motrice doit porter environ 30 %
+       du poids total (56,9 kg) pour garantir l'adherence, les roulettes portant le reste.
+       Charge visee par roue : 0,30 x 56,9 x 9,81 = 167 N ; poids non suspendu (roue + moteur) : 36 N
+       -> effort ressort a l'equilibre : 131 N = k x precontrainte.
+       Avec une precontrainte de 10 mm : k = 13 000 N/m. -->
+  <xacro:property name="suspension_stiffness" value="13000.0"/>  <!-- N/m, PROVISOIRE -->
+  <xacro:property name="suspension_preload"   value="0.010"/>    <!-- m (position de repos du ressort sous la position CAO) -->
+  <xacro:property name="suspension_damping"   value="200.0"/>    <!-- N.s/m, PROVISOIRE (~0,5 x amortissement critique) -->
+  <xacro:property name="suspension_travel"    value="0.015"/>    <!-- m, debattement +/- autour de la position CAO -->
+
+  <!-- ===== Contact roue / sol (bandage non choisi) ===== -->
+  <xacro:property name="wheel_mu"   value="0.9"/>    <!-- coefficient de frottement, PROVISOIRE (bandage PU sur sol dur) -->
+  <xacro:property name="wheel_kp"   value="1.0e6"/>  <!-- raideur de contact ODE (N/m) -->
+  <xacro:property name="wheel_kd"   value="100.0"/>  <!-- amortissement de contact ODE -->
+  <xacro:property name="caster_mu"  value="0.0"/>    <!-- roulettes modelisees en spheres sans frottement (decision phase 1) -->
+</robot>

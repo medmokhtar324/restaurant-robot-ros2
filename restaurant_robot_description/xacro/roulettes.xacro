@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!--
+  Roulettes pivotantes RS-114 (4x).
+  Decision phase 1 : chaque roulette est modelisee par une SPHERE SANS FROTTEMENT de rayon egal au rayon du
+  galet (25 mm), centree a l'aplomb du pivot, a 25 mm du sol. Le pivot et le galet reels (chasse 10 mm) ne
+  sont pas articules : c'est le modele de contact le plus stable en simulation.
+  Le lien porte la masse reelle estimee de la roulette (0,45 kg) et son CdG CAO ; le visuel est le maillage CAO.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="caster" params="name sx sy">
+    <joint name="caster_${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="caster_${name}_link"/>
+      <!-- repere : pivot (x, y) a la hauteur du centre du galet ; base_link est a z = wheel_axle_z -->
+      <origin xyz="${sx * caster_x} ${sy * caster_y} ${caster_radius - wheel_axle_z}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="caster_${name}_link">
+      <xacro:visual_mesh file="caster.stl" material="rs_roulette"/>
+      <!-- collision SANS attribut name : Gazebo fusionne ce lien (joint fixe) dans base_footprint et
+           retrouve alors le frottement nul ci-dessous grace au nom par defaut de la collision -->
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <xacro:call macro="inertial_caster_${name}"/>
+    </link>
+
+    <gazebo reference="caster_${name}_link">
+      <mu1>${caster_mu}</mu1>
+      <mu2>${caster_mu}</mu2>
+      <kp>${wheel_kp}</kp>
+      <kd>${wheel_kd}</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.1</maxVel>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster name="front_left"  sx="1"  sy="1"/>
+  <xacro:caster name="front_right" sx="1"  sy="-1"/>
+  <xacro:caster name="rear_left"   sx="-1" sy="1"/>
+  <xacro:caster name="rear_right"  sx="-1" sy="-1"/>
+</robot>
