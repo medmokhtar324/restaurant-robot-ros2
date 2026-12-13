@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <!--
-  Reperes des capteurs presents dans la CAO (enveloppes). Le LiDAR est simule (Gazebo Harmonic, gpu_lidar)
-  avec les parametres de params_capteurs_provisoires.xacro ; les cameras restent de simples reperes.
+  Reperes des capteurs presents dans la CAO (enveloppes). Le LiDAR (gpu_lidar) et les 2 cameras de
+  profondeur RS-135 (rgbd_camera) sont simules dans Gazebo Harmonic avec les parametres de
+  params_capteurs_provisoires.xacro ; la camera RGB RS-216 reste un simple repere.
   Leur masse est deja comptee dans base_link. Positions = centre ou face avant des enveloppes CAO :
   a recaler sur les references reelles (centre optique, plan de balayage) en phase 2.
   Pas d'IMU : elle n'existe pas dans la CAO REV-B (decision : ajout en phase 2).
@@ -58,6 +59,60 @@
     <origin xyz="${depth_cam_x} 0 ${depth_cam_z - wheel_axle_z}" rpy="0 0 0"/>
   </joint>
   <link name="camera_depth_link"/>
+
+  <!--
+    Camera de profondeur simulee (Gazebo Harmonic, capteur rgbd_camera), montee dans l'enveloppe RS-135.
+      <name>_link          : repere du capteur, convention robot (X devant, Z haut) ; Gazebo vise selon +X
+      <name>_optical_frame : convention optique ROS (Z devant, X droite, Y bas) ; repere des images
+    Sujets gz (prefixe <name>) : image, depth_image, points, camera_info -> ROS via pont_ros_gz.yaml :
+      /<name>/depth/image_raw, /<name>/camera_info (repere optique), /<name>/points (repere <name>_link).
+    pitch > 0 : camera inclinee vers le sol.
+  -->
+  <xacro:macro name="depth_camera" params="name pitch">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="camera_depth_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="0 0 0" rpy="0 ${pitch} 0"/>
+    </joint>
+    <link name="${name}_link"/>
+
+    <joint name="${name}_optical_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-pi / 2} 0 ${-pi / 2}"/>
+    </joint>
+    <link name="${name}_optical_frame"/>
+
+    <gazebo reference="${name}_link">
+      <sensor name="${name}" type="rgbd_camera">
+        <topic>${name}</topic>
+        <!-- Repere des messages : voir le commentaire de gz_frame_id du LiDAR (avertissement sdformat sans effet).
+             Gazebo l'applique a TOUS les messages du capteur. Correct pour l'image de profondeur et camera_info
+             (convention optique), mais le nuage "points" est calcule en convention X devant / Z haut :
+             son repere est corrige en ${name}_link par restaurant_robot_gazebo/src/nuage_repere_relais.cpp. -->
+        <gz_frame_id>${name}_optical_frame</gz_frame_id>
+        <update_rate>${depth_cam_rate}</update_rate>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <camera>
+          <horizontal_fov>${depth_cam_hfov_deg * pi / 180}</horizontal_fov>
+          <image>
+            <width>${depth_cam_width}</width>
+            <height>${depth_cam_height}</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>${depth_cam_near}</near><far>${depth_cam_far}</far></clip>
+          <depth_camera><clip><near>${depth_cam_near}</near><far>${depth_cam_far}</far></clip></depth_camera>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>${depth_cam_noise_std}</stddev></noise>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- Camera 1 : horizontale, obstacles devant le robot -->
+  <xacro:depth_camera name="camera_front" pitch="0"/>
+  <!-- Camera 2 : meme position, inclinee de 35 deg vers le sol (sol proche, petits obstacles) -->
+  <xacro:depth_camera name="camera_down" pitch="${depth_cam_down_pitch_deg * pi / 180}"/>
 
   <!-- Camera RGB RS-216 -->
   <joint name="camera_rgb_joint" type="fixed">

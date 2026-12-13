@@ -19,3 +19,39 @@
   ros_type_name: "nav_msgs/msg/Odometry"
   gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS
+
+# Cameras de profondeur RS-135 simulees (rgbd_camera, 320x240, 10 Hz, 0,2-6 m)
+#   camera_front : horizontale ; camera_down : inclinee de 35 deg vers le sol.
+# Image de profondeur : 32FC1 (metres) ; repere des messages : <camera>_optical_frame.
+# (L'image couleur n'est pas reliee vers ROS pour economiser le CPU.)
+- ros_topic_name: "/camera_front/depth/image_raw"
+  gz_topic_name: "/camera_front/depth_image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/camera_front/points_gz"   # repere corrige par nuage_repere_relais -> /camera_front/points
+  gz_topic_name: "/camera_front/points"
+  ros_type_name: "sensor_msgs/msg/PointCloud2"
+  gz_type_name: "gz.msgs.PointCloudPacked"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/camera_front/camera_info"
+  gz_topic_name: "/camera_front/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/camera_down/depth/image_raw"
+  gz_topic_name: "/camera_down/depth_image"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/camera_down/points_gz"    # repere corrige par nuage_repere_relais -> /camera_down/points
+  gz_topic_name: "/camera_down/points"
+  ros_type_name: "sensor_msgs/msg/PointCloud2"
+  gz_type_name: "gz.msgs.PointCloudPacked"
+  direction: GZ_TO_ROS
+- ros_topic_name: "/camera_down/camera_info"
+  gz_topic_name: "/camera_down/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS

@@ -1,5 +1,5 @@
 """Lance Gazebo Harmonic (gz sim) avec un monde du package, et le pont ros_gz_bridge
-(/clock, /scan, /ground_truth/odom).
+(/clock, /scan, /ground_truth/odom, cameras de profondeur).
 
     ros2 launch restaurant_robot_gazebo monde.launch.py world:=validation
     ros2 launch restaurant_robot_gazebo monde.launch.py world:=restaurant gui:=false
@@ -33,6 +33,8 @@ def generate_launch_description():
     bridge = Node(package='ros_gz_bridge', executable='parameter_bridge', output='screen',
                   parameters=[{'config_file': os.path.join(gz_share, 'config', 'pont_ros_gz.yaml'),
                                'use_sim_time': True}])
+    # Nuages des cameras de profondeur : /<camera>/points_gz -> /<camera>/points (repere <camera>_link)
+    nuages = Node(package='restaurant_robot_gazebo', executable='nuage_repere_relais', output='screen')
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='validation', description='validation | restaurant'),
         DeclareLaunchArgument('gui', default_value='true', description='Afficher la fenetre Gazebo'),
@@ -42,4 +44,5 @@ def generate_launch_description():
         AppendEnvironmentVariable('GZ_SIM_RESOURCE_PATH', os.path.dirname(desc_share)),
         OpaqueFunction(function=_gazebo),
         bridge,
+        nuages,
     ])

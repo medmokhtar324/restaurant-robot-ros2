@@ -17,4 +17,15 @@
   <xacro:property name="lidar_range_min"    value="0.12"/>   <!-- m, PROVISOIRE -->
   <xacro:property name="lidar_range_max"    value="12.0"/>   <!-- m, PROVISOIRE -->
   <xacro:property name="lidar_noise_std"    value="0.01"/>   <!-- m, PROVISOIRE -->
+
+  <!-- Cameras de profondeur RS-135 (x2, enveloppe avant commune). Reference non choisie : valeurs typiques
+       (champ ~ RealSense D435) ; resolution et frequence reduites volontairement (rendu logiciel, sans GPU). -->
+  <xacro:property name="depth_cam_width"      value="320"/>   <!-- px -->
+  <xacro:property name="depth_cam_height"     value="240"/>   <!-- px -->
+  <xacro:property name="depth_cam_rate"       value="10"/>    <!-- Hz -->
+  <xacro:property name="depth_cam_hfov_deg"   value="87"/>    <!-- deg, PROVISOIRE -->
+  <xacro:property name="depth_cam_near"       value="0.2"/>   <!-- m, portee min -->
+  <xacro:property name="depth_cam_far"        value="6.0"/>   <!-- m, portee max -->
+  <xacro:property name="depth_cam_noise_std"  value="0.005"/> <!-- m, PROVISOIRE -->
+  <xacro:property name="depth_cam_down_pitch_deg" value="35"/> <!-- inclinaison vers le sol de camera_down -->
 </robot>

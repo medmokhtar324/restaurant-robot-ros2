@@ -44,6 +44,7 @@ def generate_launch_description():
     # odom -> base_footprint existe alors deja, ce qui evite au demarrage le message
     # "Message Filter dropping message: frame 'lidar_link' ... earlier than all the data in the transform cache"
     # (course entre le premier /scan et le premier TF de l'odometrie ; use_sim_time est deja actif partout).
+    # +3 s : avec les cameras, les premiers /scan arrivent en retard le temps que le rendu se stabilise.
     rviz_sim = Node(package='rviz2', executable='rviz2', output='screen',
                     condition=IfCondition(PythonExpression(["'", rviz, "' == 'true' and '", nav, "' != 'true'"])),
                     arguments=['-d', PathJoinSubstitution([FindPackageShare('restaurant_robot_bringup'), 'config', 'simulation.rviz'])],
@@ -60,7 +61,8 @@ def generate_launch_description():
         # Les spawners attendent (60 s max) le controller_manager du plugin gz_ros2_control
         _include('restaurant_robot_control', 'controllers.launch.py', {}),
 
-        RegisterEventHandler(OnProcessExit(target_action=_est_spawner_diff_drive, on_exit=[rviz_sim])),
+        RegisterEventHandler(OnProcessExit(target_action=_est_spawner_diff_drive,
+                                          on_exit=[TimerAction(period=3.0, actions=[rviz_sim])])),
 
         TimerAction(period=15.0, actions=[
             _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': 'true', 'rviz': rviz},

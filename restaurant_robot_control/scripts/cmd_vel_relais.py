@@ -9,6 +9,7 @@ Pourquoi : sous Jazzy, le diff_drive_controller n'accepte que des TwistStamped, 
 teleop_twist_keyboard, Nav2 (velocity_smoother) et les scripts d'essais publient des Twist sur /cmd_vel.
 """
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from geometry_msgs.msg import Twist, TwistStamped
@@ -38,12 +39,10 @@ def main():
     node = CmdVelRelais()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # Ctrl+C / arret du launch : le contexte est deja ferme, ne pas detruire le noeud a la main
     finally:
-        node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == '__main__':
