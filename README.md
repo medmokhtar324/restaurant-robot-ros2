@@ -280,6 +280,10 @@ Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se c
 - **Machine sans GPU** (rendu logiciel) : caméras limitées à 160×120 à 10 Hz (voir le banc d'essai ci-dessus).
   La simulation tourne à environ 1,0× le temps réel sans RViz, et un peu moins avec RViz ou la fenêtre Gazebo.
 
+## Rapport
+
+Brouillon du chapitre « Simulation et validation » du rapport de stage : [docs/rapport_simulation.md](docs/rapport_simulation.md).
+
 ## Perspectives
 
 **Approche finale par marqueur ArUco (non codée).** Nav2 + AMCL amène le robot à 5–12 cm de la table,
