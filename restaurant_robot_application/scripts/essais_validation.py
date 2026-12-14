@@ -13,7 +13,8 @@ Essais :
   2  Stabilite physique  : robot immobile 5 s, derive de pose, roulis/tangage, suspension
   3  Commande des roues  : consigne /cmd_vel -> vitesses des roues mesurees vs theoriques (v/r)
   4  Ligne droite        : 2 m a 0,3 m/s, ecart odometrie / verite terrain Gazebo
-  5  Rotation sur place  : 1 tour a 0,5 rad/s, angle mesure, derive du centre
+  5  Rotation sur place  : 1 tour a 0,5 rad/s, angle mesure, derive du centre,
+                           ecart odometrie / reel en rotation (< 2 %)
   6  Marche arriere      : 1 m a -0,2 m/s
   7  Odometrie et TF     : frequence /odom, chaine odom -> base_footprint -> base_link -> roues
 
@@ -142,8 +143,11 @@ class Essais(Node):
         self.get_logger().info('Essai 1 : chargement du robot dans Gazebo')
         p = self.ground_truth()
         self.report(1, 'robot present dans Gazebo (z de la base)', p.position.z, 'm', True, 'entite trouvee')
-        self.spin_for(1.0)
         attendus = ['left_wheel_joint', 'right_wheel_joint', 'left_suspension_joint', 'right_suspension_joint']
+        # Attente jusqu'a 5 s : la decouverte DDS du premier abonnement peut depasser 1 s
+        t0 = time.monotonic()
+        while any(j not in self.joints for j in attendus) and time.monotonic() - t0 < 5.0:
+            rclpy.spin_once(self, timeout_sec=0.1)
         manquants = [j for j in attendus if j not in self.joints]
         self.report(1, 'articulations publiees sur /joint_states', float(len(attendus) - len(manquants)), '/4',
                     not manquants, 'les 4 presentes' + (f' ; manquent : {manquants}' if manquants else ''))
@@ -207,17 +211,24 @@ class Essais(Node):
         self.wait_odom()
         g0 = self.ground_truth()
         yaw_prev = yaw_of(g0.orientation); total = 0.0
+        yaw_od_prev = self.pose2d_odom()[2]; total_od = 0.0
         msg = Twist(); msg.angular.z = w
         start = self.get_clock().now()
         while (self.get_clock().now() - start) < Duration(seconds=2 * math.pi / w):
             self.cmd_pub.publish(msg); self.spin_for(0.05)
             y = yaw_of(self.ground_truth().orientation); total += wrap(y - yaw_prev); yaw_prev = y
+            y = self.pose2d_odom()[2]; total_od += wrap(y - yaw_od_prev); yaw_od_prev = y
         self.cmd_pub.publish(Twist()); self.spin_for(1.5)
         g1 = self.ground_truth()
         total += wrap(yaw_of(g1.orientation) - yaw_prev)
+        total_od += wrap(self.pose2d_odom()[2] - yaw_od_prev)
         shift = math.hypot(g1.position.x - g0.position.x, g1.position.y - g0.position.y)
         self.report(5, 'angle parcouru (Gazebo)', math.degrees(total), 'deg', abs(math.degrees(total) - 360) < 36,
-                    '360 deg +/- 10 % (rampes incluses)')
+                    '360 deg +/- 10 % (boucle ouverte, rampes incluses)')
+        # Critere strict sur l'odometrie : detecte une voie effective differente de wheel_separation
+        # (ex. contact roue/sol sur les aretes d'une collision cylindrique : ~9 % d'erreur).
+        err_od = abs(total_od - total) / abs(total) * 100 if total else float('inf')
+        self.report(5, 'ecart odometrie / reel (rotation)', err_od, '%', err_od < 2.0, '< 2 %')
         self.report(5, 'deplacement du centre', shift * 1000, 'mm', shift < 0.05, '< 50 mm')
 
     def essai_7(self):

@@ -38,10 +38,19 @@
 
     <link name="${side}_wheel_link">
       <xacro:visual_mesh file="${side}_wheel.stl" material="rs_roue"/>
-      <!-- Collision : cylindre exact D150 x 40, axe aligne sur Y -->
+      <!--
+        Collision : SPHERE de rayon wheel_radius (R75), pas le cylindre D150 x 40 de la CAO
+        (le maillage visuel ci-dessus reste la roue reelle).
+        Raison : avec la physique DART, le contact cylindre/sol se fait sur les aretes
+        exterieures de la bande de roulement. La voie effective devient ~0,46 m au lieu de
+        wheel_separation = 0,42 m, et l'odometrie surestime les rotations d'environ 9 %
+        (mesure : erreur de cap 31,6 deg par tour sur place avec le cylindre, 0,26 deg avec
+        la sphere ; ligne droite exacte dans les deux cas). Le contact ponctuel de la sphere
+        tombe exactement sous le centre de la roue, ce qui rend la voie conforme a la CAO.
+      -->
       <collision name="col_roue">
-        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
       </collision>
       <xacro:call macro="inertial_${side}_wheel"/>
     </link>

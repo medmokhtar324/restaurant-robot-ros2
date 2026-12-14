@@ -54,6 +54,19 @@ En 160×120, toutes les variantes atteignent 10 Hz avec une charge CPU comparabl
 des caméras). depth_image_proc est retenu pour trois raisons : même chaîne que sur le robot réel, repère
 correct sans correction, messages plus petits (xyz seul).
 
+## Modèle physique des roues
+
+Les roues motrices ont pour **collision une sphère R75** ; le visuel reste le maillage CAO de la roue
+D150×40 (`restaurant_robot_description/xacro/roues.xacro`). Avec la physique DART, une collision
+cylindrique touche le sol par les arêtes extérieures de la bande de roulement : la voie effective devient
+~0,46 m au lieu de 0,42 m et l'odométrie surestime les rotations d'environ 9 %, ce qui fait échouer le
+SLAM (carte tournée, murs en double). Erreur de cap mesurée sur un tour sur place : **31,6° avec le
+cylindre, 0,26° avec la sphère** (ligne droite exacte dans les deux cas). L'essai 5 de
+`essais_validation.py` vérifie désormais l'écart odométrie / réel en rotation (< 2 %).
+
+Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se corrige par
+`wheel_separation_multiplier` dans `diff_drive_controllers.yaml`, après étalonnage.
+
 ## Limites connues
 
 - **Plateaux de table (obstacles en hauteur) non détectés.** Le LiDAR (z = 0,165 m) et les deux caméras
