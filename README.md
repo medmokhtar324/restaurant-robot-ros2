@@ -3,6 +3,12 @@
 Stage NEXOR Robotics / ENISO : étude, conception et simulation d'un robot serveur autonome pour la
 restauration intelligente.
 
+![Mission de service dans le monde restaurant (RViz, accéléré ×6)](assets/demo.gif)
+
+*Mission complète dans le monde restaurant : 4 tables puis retour à la station, vue RViz accélérée ×6
+(environ 3 min réelles). On y voit la carte SLAM, les costmaps globale et locale, le scan LiDAR à ±68°,
+les nuages des deux caméras de profondeur et le chemin planifié.*
+
 ## Paquets
 
 | Paquet | Rôle |
