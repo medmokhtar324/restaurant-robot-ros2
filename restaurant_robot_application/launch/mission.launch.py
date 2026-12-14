@@ -15,7 +15,7 @@ from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -27,7 +27,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(PathJoinSubstitution(
             [FindPackageShare('restaurant_robot_bringup'), 'launch', 'simulation.launch.py'])),
         launch_arguments={'world': world, 'gui': LaunchConfiguration('gui'), 'rviz': LaunchConfiguration('rviz'),
-                          'nav': 'true', 'slam': 'false', 'map': LaunchConfiguration('map')}.items())
+                          'nav': 'true', 'slam': 'false', 'map': LaunchConfiguration('map'),
+                          # avec arret_fin, un seul Shutdown (celui de la mission) : voir monde.launch.py
+                          'gz_arret_sortie': PythonExpression(
+                              ["'false' if '", LaunchConfiguration('arret_fin'), "'.lower() == 'true' else 'true'"])}.items())
 
     mission = Node(
         package='restaurant_robot_application', executable='mission_tables.py', name='mission_tables',

@@ -22,10 +22,14 @@ def _gazebo(context):
     verbose = LaunchConfiguration('verbose').perform(context)
     # -r : demarre la simulation ; -s : serveur seul (sans fenetre)
     gz_args = f"-r -v {verbose} {'' if gui else '-s '}{world_file}"
+    # gz_arret_sortie : fermer tout le launch quand Gazebo se ferme (defaut). Le launch de mission le met
+    # a false : il emet deja son propre Shutdown, et un second Shutdown (Gazebo qui sort sur SIGINT)
+    # fait echouer launch_ros ("Cannot shutdown a ROS adapter that is not running" -> code de sortie 1).
+    arret = LaunchConfiguration('gz_arret_sortie', default='true').perform(context)
     return [IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
-        launch_arguments={'gz_args': gz_args, 'on_exit_shutdown': 'true'}.items())]
+        launch_arguments={'gz_args': gz_args, 'on_exit_shutdown': arret}.items())]
 
 
 def generate_launch_description():
