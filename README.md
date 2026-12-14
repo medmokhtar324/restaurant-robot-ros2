@@ -22,6 +22,10 @@ ros2 launch restaurant_robot_bringup simulation.launch.py gui:=false   # Gazebo 
 ros2 run teleop_twist_keyboard teleop_twist_keyboard                   # téléopération (Twist sur /cmd_vel)
 ```
 
+Cartographie (slam_toolbox) : voir `restaurant_robot_navigation/maps/LISEZMOI.md`. Cartes disponibles :
+`maps/validation.yaml`. Points de service (tables) du monde validation :
+`restaurant_robot_gazebo/config/points_validation.yaml`.
+
 ## Capteurs simulés
 
 | Capteur | Repère(s) | Sujets ROS |

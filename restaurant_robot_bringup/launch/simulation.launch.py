@@ -65,6 +65,6 @@ def generate_launch_description():
                                           on_exit=[TimerAction(period=3.0, actions=[rviz_sim])])),
 
         TimerAction(period=15.0, actions=[
-            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': 'true', 'rviz': rviz},
+            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': 'true', 'rviz': rviz, 'world': world},
                      condition=IfCondition(nav))]),
     ])

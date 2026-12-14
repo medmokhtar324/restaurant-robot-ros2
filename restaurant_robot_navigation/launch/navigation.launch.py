@@ -3,8 +3,8 @@
 Mode 1 - cartographie + navigation (slam_toolbox) :
     ros2 launch restaurant_robot_navigation navigation.launch.py slam:=true
 Mode 2 - localisation sur une carte enregistree (map_server + AMCL) :
-    ros2 launch restaurant_robot_navigation navigation.launch.py slam:=false \
-        map:=$HOME/ros2_ws/src/restaurant_robot_navigation/maps/restaurant.yaml
+    ros2 launch restaurant_robot_navigation navigation.launch.py slam:=false world:=validation
+    (carte par defaut : maps/<world>.yaml ; autre carte : map:=/chemin/carte.yaml)
 
 Repere "map" : slam_toolbox le place a la pose de depart du robot. Une carte enregistree puis
 rechargee suppose donc que le robot reparte de la meme pose d'apparition (AMCL initialise en 0,0,0).
@@ -16,7 +16,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
@@ -72,8 +72,12 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('slam', default_value='true',
                               description='true : slam_toolbox ; false : map_server + AMCL'),
-        DeclareLaunchArgument('map', default_value=os.path.join(nav_share, 'maps', 'restaurant.yaml'),
-                              description='Carte (.yaml) pour slam:=false'),
+        DeclareLaunchArgument('world', default_value='validation',
+                              description='Monde simule (validation | restaurant) : choisit la carte par defaut'),
+        DeclareLaunchArgument('map',
+                              default_value=PathJoinSubstitution([nav_share, 'maps',
+                                                                  [LaunchConfiguration('world'), '.yaml']]),
+                              description='Carte (.yaml) pour slam:=false (defaut : maps/<world>.yaml)'),
         DeclareLaunchArgument('rviz', default_value='true', description='Ouvrir RViz 2 (navigation)'),
         slam_toolbox, localisation_amcl, navigation, rviz,
     ])

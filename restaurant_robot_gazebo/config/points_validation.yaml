@@ -1,0 +1,10 @@
+# Points remarquables du monde validation.world (repere "map" = repere du monde Gazebo, metres, radians).
+# Le monde validation n'a pas de tables : chaque "table" est un point de service fictif devant un obstacle
+# (l'obstacle joue la table), robot face a l'obstacle. Meme format que points_restaurant.yaml.
+# Degagement mini entre l'empreinte du robot (570 x 550 mm) et l'obstacle : ~0,45 m.
+station_depart:   {x: 0.0, y: 0.0, yaw: 0.0}       # pose d'apparition (poses_apparition.yaml)
+livraisons:
+  table_1_boite_nord_est:  {x:  1.5, y:  1.8, yaw: 0.0}       # boite 0,5 x 0,5 en (2.5, 1.8), face a +X
+  table_2_boite_sud_ouest: {x: -2.0, y: -0.9, yaw: -1.5708}   # boite 0,8 x 0,4 en (-2.0, -1.9), face a -Y
+  table_3_cylindre:        {x: -1.5, y:  1.8, yaw: 3.1416}    # cylindre r 0,25 en (-2.5, 1.8), face a -X
+  table_4_coin_sud_est:    {x:  2.8, y: -1.9, yaw: 0.0}       # coin libre, face au mur est

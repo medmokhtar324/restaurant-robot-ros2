@@ -7,4 +7,9 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY config maps launch rviz
   DESTINATION share/${PROJECT_NAME})
 
+# Parcours automatique de cartographie du monde validation
+install(PROGRAMS
+  scripts/exploration_cartographie.py
+  DESTINATION lib/${PROJECT_NAME})
+
 ament_package()
