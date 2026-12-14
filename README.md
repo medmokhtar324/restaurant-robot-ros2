@@ -186,7 +186,8 @@ ros2 launch restaurant_robot_application mission.launch.py lidar_360:=true   # d
 (10 Hz) et même résolution (0,5°, soit 720 rayons). Sa portée minimale passe à 0,55 m : c'est le plan de
 coupe proche du `gpu_lidar`, qui rend transparent le robot lui-même (coque touchée à 0,10–0,31 m hors
 ±69°, arrière du châssis jusqu'à 0,53 m). Le cas simulé est donc celui d'un LiDAR 360° dégagé (coque ouverte
-ou capteur en hauteur). Vérifié : 720 rayons valides, mur arrière vu à 4,17 m (réel 4,2 m). Les cartes
+ou capteur en hauteur). Ce choix de portée minimale (0,55 m, mode 360° uniquement) est validé : il se
+justifie par la coque et par l'arrière du châssis, que le LiDAR touche jusqu'à 0,53 m. Vérifié : 720 rayons valides, mur arrière vu à 4,17 m (réel 4,2 m). Les cartes
 sont les mêmes (construites à ±68°).
 
 Monde validation : 3 missions par cas (15 arrivées chacune), mêmes réglages, erreur sur la vérité terrain.

@@ -12,3 +12,5 @@ __pycache__/
 # Cartes temporaires (les cartes validees sont ajoutees explicitement)
 frames_*.gv
 frames_*.pdf
+# Rapport de stage complet (informations internes NEXOR Robotics) : non publie
+docs/rapport/
