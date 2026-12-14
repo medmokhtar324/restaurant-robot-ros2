@@ -3,11 +3,12 @@
     ros2 launch restaurant_robot_bringup simulation.launch.py                       # monde de validation
     ros2 launch restaurant_robot_bringup simulation.launch.py world:=restaurant
     ros2 launch restaurant_robot_bringup simulation.launch.py world:=restaurant nav:=true   # + slam_toolbox + Nav2
+    ros2 launch restaurant_robot_bringup simulation.launch.py nav:=true slam:=false        # + carte maps/validation.yaml, AMCL, Nav2
     ros2 launch restaurant_robot_bringup simulation.launch.py gui:=false rviz:=false        # sans fenetres
 
 Enchaine : Gazebo Harmonic + monde + pont ros_gz -> robot_state_publisher + apparition du robot ->
 joint_state_broadcaster, diff_drive_controller, relais /cmd_vel -> RViz 2 ; option nav:=true :
-navigation (slam_toolbox + Nav2) lancee 15 s apres, avec sa propre vue RViz 2.
+navigation (slam_toolbox ou carte + AMCL, puis Nav2) lancee 15 s apres, avec sa propre vue RViz 2.
 Commande : /cmd_vel (geometry_msgs/Twist). Odometrie : /odom. TF : odom -> base_footprint -> base_link.
 """
 from launch import LaunchDescription
@@ -54,7 +55,9 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value='validation', description='validation | restaurant'),
         DeclareLaunchArgument('gui', default_value='true', description='Fenetre Gazebo'),
         DeclareLaunchArgument('rviz', default_value='true', description='Ouvrir RViz 2'),
-        DeclareLaunchArgument('nav', default_value='false', description='Lancer aussi slam_toolbox + Nav2'),
+        DeclareLaunchArgument('nav', default_value='false', description='Lancer aussi Nav2'),
+        DeclareLaunchArgument('slam', default_value='true',
+                              description='Avec nav:=true : true = slam_toolbox ; false = carte maps/<world>.yaml + AMCL'),
 
         _include('restaurant_robot_gazebo', 'monde.launch.py', {'world': world, 'gui': LaunchConfiguration('gui')}),
         _include('restaurant_robot_gazebo', 'spawn_robot.launch.py', {'world': world}),
@@ -65,6 +68,6 @@ def generate_launch_description():
                                           on_exit=[TimerAction(period=3.0, actions=[rviz_sim])])),
 
         TimerAction(period=15.0, actions=[
-            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': 'true', 'rviz': rviz, 'world': world},
+            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': LaunchConfiguration('slam'), 'rviz': rviz, 'world': world},
                      condition=IfCondition(nav))]),
     ])

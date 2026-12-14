@@ -58,6 +58,26 @@ En 160×120, toutes les variantes atteignent 10 Hz avec une charge CPU comparabl
 des caméras). depth_image_proc est retenu pour trois raisons : même chaîne que sur le robot réel, repère
 correct sans correction, messages plus petits (xyz seul).
 
+## Navigation (Nav2)
+
+```bash
+ros2 launch restaurant_robot_bringup simulation.launch.py nav:=true slam:=false   # carte maps/<world>.yaml + AMCL
+```
+
+Dans RViz, bouton **Nav2 Goal** (ou action `navigate_to_pose`). Paramètres :
+`restaurant_robot_navigation/config/nav2_params.yaml`.
+
+| Costmap | Couche obstacles | Sources |
+|---|---|---|
+| locale (odom, 4×4 m, 5 Hz) | `VoxelLayer` 3D, 16 × 8 cm (0 à 1,28 m) | `/scan`, `/camera_front/points`, `/camera_down/points` |
+| globale (map, 1 Hz) | `StaticLayer` (carte) + `ObstacleLayer` 2D | mêmes sources |
+
+Les points des caméras entre 0,05 m (sol exclu) et 1,3 m (hauteur du robot) sont des obstacles,
+jusqu'à 3 m (caméra avant) / 2 m (caméra inclinée). Vérifié dans le monde validation avec deux obstacles
+invisibles pour le LiDAR (plateau suspendu à 0,70–0,75 m, boîte basse de 8 cm) : les deux sont létaux dans
+les deux costmaps et le robot les contourne. Buts atteints à 7–11 cm / ≤ 5° de la pose réelle ;
+RTF 0,99, CPU ~75 % (4 vCPU) avec Nav2 et les deux caméras à 10 Hz (sans RViz).
+
 ## Modèle physique des roues
 
 Les roues motrices ont pour **collision une sphère R75** ; le visuel reste le maillage CAO de la roue
@@ -73,12 +93,12 @@ Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se c
 
 ## Limites connues
 
-- **Plateaux de table (obstacles en hauteur) non détectés.** Le LiDAR (z = 0,165 m) et les deux caméras
-  (z = 0,21 m, l'une horizontale, l'autre inclinée vers le sol) voient les pieds de table, pas le plateau.
-  Un plateau en porte-à-faux au-dessus de la hauteur des capteurs peut donc heurter les plateaux ou la tête
-  du robot (hauteur 1,29 m). À traiter plus tard : caméra haute inclinée vers le bas (par exemple à
-  l'emplacement de la caméra RGB RS-216, z = 1,055 m) et/ou `VoxelLayer` Nav2 avec une hauteur max
-  d'obstacle égale à la hauteur du robot.
+- **Plateaux de table (obstacles en hauteur) : couverture partielle.** Le LiDAR (z = 0,165 m) ne voit que
+  les pieds de table. La caméra avant (z = 0,21 m, champ vertical ±33°) voit un plateau à 0,75 m de haut
+  seulement à partir d'environ 0,85 m de distance : le `VoxelLayer` le marque alors (vérifié), mais il
+  sort du champ quand le robot s'en approche (il reste mémorisé dans la costmap tant qu'aucun rayon ne
+  l'efface). Au-dessus de ~1 m (tête du robot à 1,29 m), rien n'est vu de près. À compléter plus tard :
+  caméra haute inclinée vers le bas (par exemple à l'emplacement de la caméra RGB RS-216, z = 1,055 m).
 - **LiDAR aveugle vers l'arrière et sur les côtés** (champ ±68°, imposé par la coque) : marche arrière
   désactivée dans Nav2.
 - **Machine sans GPU** (rendu logiciel) : caméras limitées à 160×120 à 10 Hz (voir le banc d'essai ci-dessus).
