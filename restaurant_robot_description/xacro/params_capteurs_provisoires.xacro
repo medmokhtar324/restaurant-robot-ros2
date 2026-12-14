@@ -11,10 +11,25 @@
   les cameras de profondeur ou une ouverture de coque plus large).
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:property name="lidar_fov_half_deg" value="68"/>     <!-- CAO -->
-  <xacro:property name="lidar_samples"      value="273"/>    <!-- 0,5 deg par point, PROVISOIRE -->
+  <!-- lidar_360:=true : ESSAI de recommandation materielle (LiDAR 360 deg, coque ouverte) ; meme portee,
+       meme bruit, meme frequence et meme resolution angulaire (0,5 deg). Reference : CAO, +/-68 deg. -->
+  <xacro:if value="${lidar_360}">
+    <xacro:property name="lidar_min_deg" value="-180"/>
+    <xacro:property name="lidar_max_deg" value="179.5"/>
+    <xacro:property name="lidar_samples" value="720"/>
+    <!-- Portee mini 0,55 m (= plan de coupe proche du gpu_lidar) : le robot lui-meme (coque touchee a
+         0,10-0,31 m hors +/-69 deg, arriere du chassis jusqu'a 0,53 m) devient transparent pour le LiDAR ->
+         idealisation d'un LiDAR 360 deg degage (coque ouverte ou capteur en hauteur). Pres du robot, l'avant
+         reste couvert par les cameras de profondeur. -->
+    <xacro:property name="lidar_range_min" value="0.55"/>
+  </xacro:if>
+  <xacro:unless value="${lidar_360}">
+    <xacro:property name="lidar_min_deg" value="-68"/>       <!-- CAO -->
+    <xacro:property name="lidar_max_deg" value="68"/>        <!-- CAO -->
+    <xacro:property name="lidar_samples" value="273"/>       <!-- 0,5 deg par point, PROVISOIRE -->
+    <xacro:property name="lidar_range_min" value="0.12"/>    <!-- m, PROVISOIRE -->
+  </xacro:unless>
   <xacro:property name="lidar_rate"         value="10"/>     <!-- Hz, PROVISOIRE -->
-  <xacro:property name="lidar_range_min"    value="0.12"/>   <!-- m, PROVISOIRE -->
   <xacro:property name="lidar_range_max"    value="12.0"/>   <!-- m, PROVISOIRE -->
   <xacro:property name="lidar_noise_std"    value="0.01"/>   <!-- m, PROVISOIRE -->
 

@@ -24,7 +24,8 @@ def _nodes(context):
     controllers = os.path.join(get_package_share_directory('restaurant_robot_control'),
                                'config', 'diff_drive_controllers.yaml')
     robot_description = ParameterValue(
-        Command(['xacro ', xacro_file, ' sim:=true', ' controllers_file:=', controllers]),
+        Command(['xacro ', xacro_file, ' sim:=true', ' controllers_file:=', controllers,
+                 ' lidar_360:=', LaunchConfiguration('lidar_360', default='false')]),
         value_type=str)
 
     rsp = Node(package='robot_state_publisher', executable='robot_state_publisher', output='screen',

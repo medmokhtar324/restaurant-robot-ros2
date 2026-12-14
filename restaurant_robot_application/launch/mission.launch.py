@@ -54,6 +54,7 @@ def generate_launch_description():
         DeclareLaunchArgument('pause', default_value='3.0', description='Arret a chaque table (s)'),
         DeclareLaunchArgument('tentatives', default_value='2', description='Essais par table (2 = 1 nouvelle tentative)'),
         DeclareLaunchArgument('csv', default_value='', description='Fichier de resultats (defaut ~/ros2_ws/resultats/mission_<date>.csv)'),
+        DeclareLaunchArgument('lidar_360', default_value='false', description='Essai LiDAR 360 deg'),
         DeclareLaunchArgument('arret_fin', default_value='false', description='Tout arreter a la fin de la mission'),
         simulation,
         # Nav2 est lance 15 s apres la simulation ; le noeud attend ensuite qu'il soit actif

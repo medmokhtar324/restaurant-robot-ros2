@@ -16,6 +16,9 @@
   <xacro:arg name="sim" default="true"/>
   <!-- vide = fichier par defaut du package restaurant_robot_control (resolu seulement si sim:=true) -->
   <xacro:arg name="controllers_file" default=""/>
+  <!-- true : LiDAR 360 deg (essai) ; false : champ CAO +/-68 deg (reference) -->
+  <xacro:arg name="lidar_360" default="false"/>
+  <xacro:property name="lidar_360" value="$(arg lidar_360)"/>
   <xacro:property name="controllers_file" value="$(arg controllers_file)"/>
 
   <!-- Donnees -->

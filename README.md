@@ -127,7 +127,7 @@ Mission complète du monde **restaurant** (14 × 10 m, cuisine, 9 tables avec ch
 | station_depart (retour) | succès | 1 | 40,6 (33,1) | 9,50 | 7,3 (8,2) | 4,2 (2,5) | OK |
 | **Total** | **5/5 (5/5)** | | **125,7 (117,5)** (temps simulé) | **28,58** | | | |
 
-Erreur moyenne 5,7 cm (max 8,2 cm), T03 respecté 10/10. Le repère `map` est le repère du monde : la carte
+Erreur moyenne 5,9 cm (max 8,2 cm), T03 respecté 10/10. Le repère `map` est le repère du monde : la carte
 SLAM, construite à partir de la pose d'apparition (−6,15 ; 0), est recalée (origine du `.yaml` décalée de
 −6,15 m), et AMCL est initialisé à la pose d'apparition du monde (`poses_apparition.yaml`).
 
@@ -176,6 +176,61 @@ en mouvement — la compense en partie. **Cause racine non identifiée à ce sta
 la TF `odom → base_footprint` (non mesuré), modèle de mouvement d'AMCL face aux rotations sur place,
 localisation par recalage de scans (`slam_toolbox` en mode localisation) à la place d'AMCL.
 
+### Essai : LiDAR 360° (recommandation matérielle)
+
+```bash
+ros2 launch restaurant_robot_application mission.launch.py lidar_360:=true   # défaut false : champ CAO ±68°
+```
+
+`lidar_360:=true` simule un LiDAR 360° de même portée maximale (12 m), même bruit (1 cm), même fréquence
+(10 Hz) et même résolution (0,5°, soit 720 rayons). Sa portée minimale passe à 0,55 m : c'est le plan de
+coupe proche du `gpu_lidar`, qui rend transparent le robot lui-même (coque touchée à 0,10–0,31 m hors
+±69°, arrière du châssis jusqu'à 0,53 m). Le cas simulé est donc celui d'un LiDAR 360° dégagé (coque ouverte
+ou capteur en hauteur). Vérifié : 720 rayons valides, mur arrière vu à 4,17 m (réel 4,2 m). Les cartes
+sont les mêmes (construites à ±68°).
+
+Monde validation : 3 missions par cas (15 arrivées chacune), mêmes réglages, erreur sur la vérité terrain.
+
+| LiDAR | Carte | Buts | Erreur moy. | Médiane | Max | T03 (< 10 cm) | Durée moy. par but |
+|---|---|---|---|---|---|---|---|
+| ±68° (CAO) | SLAM | 15/15 | 6,0 cm | 7,2 cm | 11,8 cm | 12/15 | 13,8 s |
+| 360° | SLAM | 15/15 | 6,1 cm | 6,3 cm | 10,7 cm | 11/15 | 14,1 s |
+| ±68° (CAO) | référence | 15/15 | 10,6 cm | 10,1 cm | 17,9 cm | 7/15 | 22,6 s |
+| 360° | référence | 15/15 | **8,7 cm** | 7,4 cm | **13,4 cm** | **9/15** | **13,6 s** |
+
+| But, référence, 3 missions | ±68° (cm) | 360° (cm) |
+|---|---|---|
+| table_1_boite_nord_est | 10,1 / 10,9 / 9,7 | 7,3 / 6,4 / 6,3 |
+| table_2_boite_sud_ouest | 17,7 / 17,8 / 17,9 | 13,4 / 12,5 / 12,2 |
+| table_3_cylindre | 4,8 / 8,2 / 4,9 | 6,8 / 6,6 / 7,4 |
+| table_4_coin_sud_est | 12,6 / 12,9 / 13,4 | 10,3 / 10,4 / 11,0 |
+| station_depart (retour) | 9,1 / 2,0 / 7,2 | 6,5 / 8,2 / 5,2 |
+
+**Problème d'observabilité.** À ±68°, devant une table, le LiDAR ne voit souvent qu'une ou deux surfaces
+(par exemple table_2 : une boîte et un pan de mur). La pose n'est alors contrainte que dans certaines
+directions : le long d'une surface vue de face, ou en rotation, AMCL n'a presque aucune information, et les
+erreurs accumulées pendant les rotations sur place ne sont pas corrigées. À 360°, les quatre murs restent
+visibles en permanence, ce qui contraint les trois degrés de liberté. Le LiDAR arrière permettrait aussi de
+cartographier les couloirs étroits (cuisine du restaurant, déformée à ±68°) et de surveiller l'arrière pour
+la marche arrière (aujourd'hui désactivée).
+
+**Résultats.**
+- Avec la carte parfaite, le 360° réduit l'erreur moyenne de 18 % (10,6 → 8,7 cm), l'erreur maximale de
+  25 % (17,9 → 13,4 cm) et la durée par but de 40 % (22,6 → 13,6 s : moins d'hésitations à l'arrivée).
+- Avec la carte SLAM, construite à ±68° et qui compense déjà le biais, il n'y a pas de gain mesurable.
+- Le biais systématique par table demeure (table_2 : 12 à 13 cm) : le champ de vision n'en est qu'une
+  partie de la cause.
+
+**Recommandation pour le robot réel.** Viser un champ LiDAR d'au moins 270°, idéalement 360°. Deux
+solutions :
+- élargir l'ouverture de la coque au niveau du LiDAR (portique RS-123) ;
+- ajouter un 2ᵉ LiDAR 2D vers l'arrière (≥ 180°), fusionné avec le premier (par exemple par
+  un nœud de fusion des deux scans en un seul `/scan`).
+
+Le gain attendu porte sur la robustesse de la localisation, la cartographie des couloirs et la sécurité
+vers l'arrière. Il ne suffit pas pour T03 (max 13,4 cm > 10 cm) : l'approche finale par marqueur ArUco
+(voir Perspectives) reste nécessaire.
+
 ### Essai : cartographie plus lente avec plus de fermetures de boucle (non retenu)
 
 Parcours d'exploration fait deux fois à 0,15 m/s et 0,3 rad/s, au lieu d'une fois à 0,25 m/s et 0,5 rad/s
@@ -220,7 +275,7 @@ Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se c
   sort du champ quand le robot s'en approche (il reste mémorisé dans la costmap tant qu'aucun rayon ne
   l'efface). Au-dessus de ~1 m (tête du robot à 1,29 m), rien n'est vu de près. À compléter plus tard :
   caméra haute inclinée vers le bas (par exemple à l'emplacement de la caméra RGB RS-216, z = 1,055 m).
-- **LiDAR aveugle vers l'arrière et sur les côtés** (champ ±68°, imposé par la coque) : marche arrière
+- **LiDAR aveugle vers l'arrière et sur les côtés** (champ ±68°, imposé par la coque ; voir l'essai LiDAR 360°) : marche arrière
   désactivée dans Nav2.
 - **Machine sans GPU** (rendu logiciel) : caméras limitées à 160×120 à 10 Hz (voir le banc d'essai ci-dessus).
   La simulation tourne à environ 1,0× le temps réel sans RViz, et un peu moins avec RViz ou la fenêtre Gazebo.

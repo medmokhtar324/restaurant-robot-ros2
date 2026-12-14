@@ -56,6 +56,8 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', description='Fenetre Gazebo'),
         DeclareLaunchArgument('rviz', default_value='true', description='Ouvrir RViz 2'),
         DeclareLaunchArgument('nav', default_value='false', description='Lancer aussi Nav2'),
+        DeclareLaunchArgument('lidar_360', default_value='false',
+                              description='Essai LiDAR 360 deg (defaut : champ CAO +/-68 deg)'),
         DeclareLaunchArgument('slam', default_value='true',
                               description='Avec nav:=true : true = slam_toolbox ; false = carte maps/<world>.yaml + AMCL'),
         DeclareLaunchArgument('map', default_value=PathJoinSubstitution(
