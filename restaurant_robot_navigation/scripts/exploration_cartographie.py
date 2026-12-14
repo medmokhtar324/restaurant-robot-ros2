@@ -4,6 +4,7 @@ Parcours automatique de cartographie du monde "validation" (8 x 6 m, 3 obstacles
 
 A lancer avec la simulation et slam_toolbox (voir launch/slam.launch.py) :
     ros2 run restaurant_robot_navigation exploration_cartographie.py
+    ros2 run restaurant_robot_navigation exploration_cartographie.py --ros-args -p v_lin:=0.15 -p v_ang:=0.3 -p passages:=2
 
 Le robot suit une liste de points de passage (repere odom = repere du monde au depart) :
 rotation vers le point, ligne droite, puis un tour complet sur place aux points marques "tour"
@@ -50,16 +51,23 @@ class Exploration(Node):
         self.pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.pose = None
         self.create_subscription(Odometry, '/odom', self.on_odom, 10)
+        # Parametres : vitesses et nombre de passages sur le parcours (passages > 1 : plus de fermetures
+        # de boucle pour slam_toolbox, le robot revenant sur des zones deja cartographiees)
+        self.v_lin = self.declare_parameter('v_lin', V_LIN).value
+        self.v_ang = self.declare_parameter('v_ang', V_ANG).value
+        passages = int(self.declare_parameter('passages', 1).value)
         self.etapes = []
-        for x, y, tour in PARCOURS:
-            self.etapes.append(('aller', x, y))
-            if tour:
-                self.etapes.append(('tour', 0.0, 0.0))
+        for _ in range(passages):
+            for x, y, tour in PARCOURS:
+                self.etapes.append(('aller', x, y))
+                if tour:
+                    self.etapes.append(('tour', 0.0, 0.0))
         self.i = 0
         self.tour_cumul = None
         self.tour_dernier = None
         self.create_timer(0.05, self.boucle)
-        self.get_logger().info(f'Parcours de cartographie : {len(PARCOURS)} points')
+        self.get_logger().info(f'Parcours de cartographie : {len(PARCOURS)} points x {passages} passage(s), '
+                               f'{self.v_lin} m/s, {self.v_ang} rad/s')
 
     def on_odom(self, msg):
         p = msg.pose.pose
@@ -94,7 +102,7 @@ class Exploration(Node):
             if self.tour_cumul >= 2.0 * math.pi:
                 self.suivante()
             else:
-                self.cmd(0.0, V_ANG)
+                self.cmd(0.0, self.v_ang)
             return
         dx, dy = gx - x, gy - y
         dist = math.hypot(dx, dy)
@@ -104,9 +112,9 @@ class Exploration(Node):
             return
         err = norm(math.atan2(dy, dx) - yaw)
         if abs(err) > 0.3:          # d'abord s'orienter
-            self.cmd(0.0, math.copysign(V_ANG, err) if abs(err) > TOL_ANG else 0.0)
+            self.cmd(0.0, math.copysign(self.v_ang, err) if abs(err) > TOL_ANG else 0.0)
         else:                       # avancer en corrigeant le cap
-            self.cmd(min(V_LIN, 0.8 * dist), max(-V_ANG, min(V_ANG, 1.5 * err)))
+            self.cmd(min(self.v_lin, 0.8 * dist), max(-self.v_ang, min(self.v_ang, 1.5 * err)))
 
 
 def main():
