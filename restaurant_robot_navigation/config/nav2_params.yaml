@@ -22,13 +22,18 @@ amcl:
     max_beams: 60
     min_particles: 500
     max_particles: 2000
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
-    update_min_d: 0.10
-    update_min_a: 0.15
+    # Reglage SIMULATION (odometrie quasi exacte depuis la collision de roue spherique) : bruits
+    # d'odometrie faibles et modele laser net -> nuage de particules serre (erreur AMCL ~10 cm avec
+    # alpha = 0,2 et sigma_hit = 0,2 par defaut). Sur le robot reel : remonter les alpha (0,2 typique).
+    alpha1: 0.05
+    alpha2: 0.05
+    alpha3: 0.05
+    alpha4: 0.05
+    alpha5: 0.05
+    sigma_hit: 0.05                 # ecart-type du modele laser (m)
+    laser_likelihood_max_dist: 1.0
+    update_min_d: 0.05
+    update_min_a: 0.10
     resample_interval: 1
     transform_tolerance: 0.5
     tf_broadcast: true
@@ -75,7 +80,9 @@ controller_server:
     general_goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
       stateful: true
-      xy_goal_tolerance: 0.10        # arret a +/-10 cm du point de table (critere T03 de la mission)
+      # Critere T03 : arret a +/-10 cm REELS du point de table. Ce controle porte sur l'estimee AMCL :
+      # 6 cm laisse une marge pour l'erreur de localisation (~3-5 cm mesures avec 10 cm de tolerance).
+      xy_goal_tolerance: 0.06
       yaw_goal_tolerance: 0.09       # ~5 deg
     FollowPath:
       plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"

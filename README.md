@@ -12,7 +12,7 @@ restauration intelligente.
 | `restaurant_robot_control` | ros2_control, diff_drive_controller, relais `/cmd_vel` |
 | `restaurant_robot_bringup` | `simulation.launch.py` : lance toute la simulation |
 | `restaurant_robot_navigation` | slam_toolbox, Nav2, cartes |
-| `restaurant_robot_application` | Essais de validation, missions de livraison |
+| `restaurant_robot_application` | Essais de validation, mission de service (`mission.launch.py`) |
 
 ## Lancement
 
@@ -77,6 +77,43 @@ jusqu'à 3 m (caméra avant) / 2 m (caméra inclinée). Vérifié dans le monde 
 invisibles pour le LiDAR (plateau suspendu à 0,70–0,75 m, boîte basse de 8 cm) : les deux sont létaux dans
 les deux costmaps et le robot les contourne. Buts atteints à 7–11 cm / ≤ 5° de la pose réelle ;
 RTF 0,99, CPU ~75 % (4 vCPU) avec Nav2 et les deux caméras à 10 Hz (sans RViz).
+
+## Mission de service (tables)
+
+```bash
+ros2 launch restaurant_robot_application mission.launch.py                     # simulation + Nav2 + mission
+ros2 launch restaurant_robot_application mission.launch.py ordre:="[table_3_cylindre, table_1_boite_nord_est]" pause:=5.0
+ros2 launch restaurant_robot_application mission.launch.py gui:=false rviz:=false arret_fin:=true   # sans fenêtres
+```
+
+`mission_tables.py` lit `restaurant_robot_gazebo/config/points_<world>.yaml`, envoie un `NavigateToPose`
+vers chaque table (ordre configurable), s'arrête `pause` s (3 s par défaut), puis revient à `station_depart`.
+En cas d'échec : costmaps vidées, 1 nouvelle tentative (`tentatives:=2`), sinon table ignorée.
+Bilan dans le terminal et en CSV (`~/ros2_ws/resultats/mission_<date>.csv`) : résultat, essais, durée,
+distance parcourue, erreurs de position et d'orientation, critère T03. **Distance et erreurs sont mesurées
+sur la vérité terrain Gazebo** (`/ground_truth/odom`), pas sur l'estimée AMCL.
+
+Mission complète du monde validation (VM 4 vCPU sans GPU, sans fenêtres) :
+
+| But | Résultat | Essais | Durée (s) | Distance (m) | Erreur (cm) | Erreur (°) | T03 (< 10 cm) |
+|---|---|---|---|---|---|---|---|
+| table_3_cylindre | succès | 1 | 10,5 | 2,37 | 4,2 | 4,6 | OK |
+| table_1_boite_nord_est | succès | 1 | 12,1 | 2,92 | 6,9 | 3,2 | OK |
+| table_4_coin_sud_est | succès | 1 | 12,7 | 3,89 | 9,2 | 7,9 | OK |
+| table_2_boite_sud_ouest | succès | 1 | 18,2 | 4,88 | 6,0 | 6,0 | OK |
+| station_depart (retour) | succès | 1 | 9,4 | 2,17 | 7,4 | 7,6 | OK |
+| **Total** | **5/5** | | **77,4** (temps simulé) | **16,23** | | | |
+
+Gestion d'échec vérifiée (table placée dans un obstacle) : refusée deux fois par Nav2, ignorée, la mission
+continue puis revient à la base.
+
+**Précision d'arrêt (T03) : respectée mais avec peu de marge.** Sur 12 arrivées mesurées avec le réglage
+final, erreur réelle de 0,2 à 11,5 cm, **une hors critère** (table_2 : 11,5 cm). Réglages :
+`xy_goal_tolerance` 0,06 m (contrôlé sur l'estimée AMCL) et AMCL resserré pour la simulation (bruits
+d'odométrie 0,05, `sigma_hit` 0,05 : écart-type AMCL 3–5 cm au lieu de 10–12 cm). L'erreur restante vient
+surtout de la **carte SLAM** : écart moyen de 3 cm à la géométrie réelle, mais 10 cm au 95e centile (murs
+ouest/est décalés de 5 à 10 cm ; LiDAR limité à ±68° vers l'avant). Une carte à 2,5 cm n'est pas meilleure
+(3,0 / 9,3 cm). L'orientation finale est à 3–8° (tolérance Nav2 5° + erreur AMCL).
 
 ## Modèle physique des roues
 
