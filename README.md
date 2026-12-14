@@ -69,6 +69,8 @@ En 160×120, toutes les variantes atteignent 10 Hz avec une charge CPU comparabl
 des caméras). depth_image_proc est retenu pour trois raisons : même chaîne que sur le robot réel, repère
 correct sans correction, messages plus petits (xyz seul).
 
+![Banc d'essai des nuages de points](docs/images/banc_nuages.png)
+
 ## Navigation (Nav2)
 
 ```bash
@@ -127,9 +129,13 @@ Mission complète du monde **restaurant** (14 × 10 m, cuisine, 9 tables avec ch
 | station_depart (retour) | succès | 1 | 40,6 (33,1) | 9,50 | 7,3 (8,2) | 4,2 (2,5) | OK |
 | **Total** | **5/5 (5/5)** | | **125,7 (117,5)** (temps simulé) | **28,58** | | | |
 
-Erreur moyenne 5,9 cm (max 8,2 cm), T03 respecté 10/10. Le repère `map` est le repère du monde : la carte
+Erreur moyenne 5,9 cm (max 8,2 cm), T03 respecté 10/10. Deux missions supplémentaires (enregistrement du
+GIF et de la trajectoire) ont aussi atteint 5/5 : sur les 4 missions, 20/20 arrivées, erreur moyenne
+6,0 cm, max 9,2 cm, T03 respecté 20/20. Le repère `map` est le repère du monde : la carte
 SLAM, construite à partir de la pose d'apparition (−6,15 ; 0), est recalée (origine du `.yaml` décalée de
 −6,15 m), et AMCL est initialisé à la pose d'apparition du monde (`poses_apparition.yaml`).
+
+![Erreur d'arrivée par but (vérité terrain) et seuil T03](docs/images/erreurs_arrivee.png)
 
 Gestion d'échec vérifiée (table placée dans un obstacle) : refusée deux fois par Nav2, ignorée, la mission
 continue puis revient à la base.
@@ -207,6 +213,8 @@ Monde validation : 3 missions par cas (15 arrivées chacune), mêmes réglages, 
 | table_4_coin_sud_est | 12,6 / 12,9 / 13,4 | 10,3 / 10,4 / 11,0 |
 | station_depart (retour) | 9,1 / 2,0 / 7,2 | 6,5 / 8,2 / 5,2 |
 
+![Erreur d'arrivée selon le champ du LiDAR et la carte](docs/images/lidar_68_360.png)
+
 **Problème d'observabilité.** À ±68°, devant une table, le LiDAR ne voit souvent qu'une ou deux surfaces
 (par exemple table_2 : une boîte et un pan de mur). La pose n'est alors contrainte que dans certaines
 directions : le long d'une surface vue de face, ou en rotation, AMCL n'a presque aucune information, et les
@@ -264,6 +272,8 @@ cylindrique touche le sol par les arêtes extérieures de la bande de roulement 
 SLAM (carte tournée, murs en double). Erreur de cap mesurée sur un tour sur place : **31,6° avec le
 cylindre, 0,26° avec la sphère** (ligne droite exacte dans les deux cas). L'essai 5 de
 `essais_validation.py` vérifie désormais l'écart odométrie / réel en rotation (< 2 %).
+
+![Erreur de cap odométrie par tour : cylindre / sphère](docs/images/odometrie_rotation.png)
 
 Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se corrige par
 `wheel_separation_multiplier` dans `diff_drive_controllers.yaml`, après étalonnage.
