@@ -6,6 +6,7 @@ Une carte par monde simulé : `navigation.launch.py slam:=false` charge par déf
 | Carte | Monde | Obtention |
 |---|---|---|
 | `validation.yaml` / `.pgm` | `validation` (pièce 8 × 6 m, 3 obstacles) | slam_toolbox + parcours `exploration_cartographie.py` |
+| `validation_reference.yaml` / `.pgm` | `validation` | calculée depuis le SDF : `ros2 run restaurant_robot_navigation generer_carte_reference.py <monde.world> <sortie>` |
 | `restaurant.yaml` | `restaurant` | à cartographier |
 
 Repère `map` = pose d'apparition du robot (0, 0, 0) = repère du monde Gazebo.
@@ -22,3 +23,6 @@ ros2 run nav2_map_server map_saver_cli -f ~/ros2_ws/src/restaurant_robot_navigat
 ```
 
 Puis `colcon build --symlink-install` (les nouveaux fichiers doivent être installés).
+
+Utiliser une autre carte : `ros2 launch restaurant_robot_application mission.launch.py map:=<chemin>.yaml`
+(ou `simulation.launch.py nav:=true slam:=false map:=...`).

@@ -58,6 +58,9 @@ def generate_launch_description():
         DeclareLaunchArgument('nav', default_value='false', description='Lancer aussi Nav2'),
         DeclareLaunchArgument('slam', default_value='true',
                               description='Avec nav:=true : true = slam_toolbox ; false = carte maps/<world>.yaml + AMCL'),
+        DeclareLaunchArgument('map', default_value=PathJoinSubstitution(
+                                  [FindPackageShare('restaurant_robot_navigation'), 'maps', [world, '.yaml']]),
+                              description='Avec slam:=false : carte .yaml (defaut maps/<world>.yaml)'),
 
         _include('restaurant_robot_gazebo', 'monde.launch.py', {'world': world, 'gui': LaunchConfiguration('gui')}),
         _include('restaurant_robot_gazebo', 'spawn_robot.launch.py', {'world': world}),
@@ -68,6 +71,7 @@ def generate_launch_description():
                                           on_exit=[TimerAction(period=3.0, actions=[rviz_sim])])),
 
         TimerAction(period=15.0, actions=[
-            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': LaunchConfiguration('slam'), 'rviz': rviz, 'world': world},
+            _include('restaurant_robot_navigation', 'navigation.launch.py', {'slam': LaunchConfiguration('slam'), 'rviz': rviz, 'world': world,
+                                                                   'map': LaunchConfiguration('map')},
                      condition=IfCondition(nav))]),
     ])

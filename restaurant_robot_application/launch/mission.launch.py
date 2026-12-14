@@ -2,6 +2,7 @@
 
     ros2 launch restaurant_robot_application mission.launch.py
     ros2 launch restaurant_robot_application mission.launch.py ordre:="[table_3_cylindre, table_1_boite_nord_est]" pause:=5.0
+    ros2 launch restaurant_robot_application mission.launch.py map:=$HOME/ros2_ws/src/restaurant_robot_navigation/maps/validation_reference.yaml
     ros2 launch restaurant_robot_application mission.launch.py gui:=false rviz:=false arret_fin:=true   # essai sans fenetres
 
 La carte (restaurant_robot_navigation/maps/<world>.yaml) et les points de service
@@ -26,7 +27,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(PathJoinSubstitution(
             [FindPackageShare('restaurant_robot_bringup'), 'launch', 'simulation.launch.py'])),
         launch_arguments={'world': world, 'gui': LaunchConfiguration('gui'), 'rviz': LaunchConfiguration('rviz'),
-                          'nav': 'true', 'slam': 'false'}.items())
+                          'nav': 'true', 'slam': 'false', 'map': LaunchConfiguration('map')}.items())
 
     mission = Node(
         package='restaurant_robot_application', executable='mission_tables.py', name='mission_tables',
@@ -34,10 +35,14 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True, 'monde': world,
                      'ordre': ParameterValue(LaunchConfiguration('ordre'), value_type=list[str]),
                      'pause': ParameterValue(LaunchConfiguration('pause'), value_type=float),
-                     'tentatives': ParameterValue(LaunchConfiguration('tentatives'), value_type=int)}])
+                     'tentatives': ParameterValue(LaunchConfiguration('tentatives'), value_type=int),
+                     'csv': LaunchConfiguration('csv')}])
 
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='validation', description='validation | restaurant'),
+        DeclareLaunchArgument('map', default_value=PathJoinSubstitution(
+                                  [FindPackageShare('restaurant_robot_navigation'), 'maps', [world, '.yaml']]),
+                              description='Carte .yaml (defaut maps/<world>.yaml ; ex. maps/validation_reference.yaml)'),
         DeclareLaunchArgument('gui', default_value='true', description='Fenetre Gazebo'),
         DeclareLaunchArgument('rviz', default_value='true', description='RViz 2 (vue navigation)'),
         DeclareLaunchArgument('ordre', default_value="['']",
@@ -45,6 +50,7 @@ def generate_launch_description():
                                           "vide = ordre du fichier"),
         DeclareLaunchArgument('pause', default_value='3.0', description='Arret a chaque table (s)'),
         DeclareLaunchArgument('tentatives', default_value='2', description='Essais par table (2 = 1 nouvelle tentative)'),
+        DeclareLaunchArgument('csv', default_value='', description='Fichier de resultats (defaut ~/ros2_ws/resultats/mission_<date>.csv)'),
         DeclareLaunchArgument('arret_fin', default_value='false', description='Tout arreter a la fin de la mission'),
         simulation,
         # Nav2 est lance 15 s apres la simulation ; le noeud attend ensuite qu'il soit actif

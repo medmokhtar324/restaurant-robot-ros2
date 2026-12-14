@@ -7,9 +7,10 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY config maps launch rviz
   DESTINATION share/${PROJECT_NAME})
 
-# Parcours automatique de cartographie du monde validation
+# Parcours automatique de cartographie du monde validation ; carte de reference depuis le SDF
 install(PROGRAMS
   scripts/exploration_cartographie.py
+  scripts/generer_carte_reference.py
   DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

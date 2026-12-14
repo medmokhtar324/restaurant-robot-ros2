@@ -23,7 +23,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard                   # téléo
 ```
 
 Cartographie (slam_toolbox) : voir `restaurant_robot_navigation/maps/LISEZMOI.md`. Cartes disponibles :
-`maps/validation.yaml`. Points de service (tables) du monde validation :
+`maps/validation.yaml` (SLAM), `maps/validation_reference.yaml` (référence calculée depuis le SDF). Points de service (tables) du monde validation :
 `restaurant_robot_gazebo/config/points_validation.yaml`.
 
 ## Capteurs simulés
@@ -107,13 +107,47 @@ Mission complète du monde validation (VM 4 vCPU sans GPU, sans fenêtres) :
 Gestion d'échec vérifiée (table placée dans un obstacle) : refusée deux fois par Nav2, ignorée, la mission
 continue puis revient à la base.
 
-**Précision d'arrêt (T03) : respectée mais avec peu de marge.** Sur 12 arrivées mesurées avec le réglage
-final, erreur réelle de 0,2 à 11,5 cm, **une hors critère** (table_2 : 11,5 cm). Réglages :
-`xy_goal_tolerance` 0,06 m (contrôlé sur l'estimée AMCL) et AMCL resserré pour la simulation (bruits
-d'odométrie 0,05, `sigma_hit` 0,05 : écart-type AMCL 3–5 cm au lieu de 10–12 cm). L'erreur restante vient
-surtout de la **carte SLAM** : écart moyen de 3 cm à la géométrie réelle, mais 10 cm au 95e centile (murs
-ouest/est décalés de 5 à 10 cm ; LiDAR limité à ±68° vers l'avant). Une carte à 2,5 cm n'est pas meilleure
-(3,0 / 9,3 cm). L'orientation finale est à 3–8° (tolérance Nav2 5° + erreur AMCL).
+**Précision d'arrêt (T03) : non garantie.** Réglages : `xy_goal_tolerance` 0,06 m (contrôlé sur l'estimée
+AMCL) et AMCL resserré pour la simulation (bruits d'odométrie 0,05, `sigma_hit` 0,05). L'orientation finale
+est à 3–8° (tolérance Nav2 5° + erreur AMCL).
+
+### Comparatif : carte SLAM / carte de référence parfaite
+
+La carte de référence `maps/validation_reference.yaml` est calculée à partir de la géométrie du monde
+(`generer_carte_reference.py`, faces exactes à ±4,000 / ±3,000 m). Elle sert à séparer les erreurs de la
+carte de celles de la navigation. 3 missions complètes par carte (15 arrivées chacune, même ordre, mêmes
+réglages, erreur mesurée sur la vérité terrain) :
+
+| Carte | Buts atteints | Erreur moy. | Médiane | Max | T03 (< 10 cm) | Durée moy. par but |
+|---|---|---|---|---|---|---|
+| SLAM (`validation.yaml`) | 15/15 | 6,0 cm | 7,2 cm | 11,8 cm | 12/15 | 13,8 s |
+| Référence parfaite | 15/15 | **10,6 cm** | 10,1 cm | 17,9 cm | **7/15** | 22,6 s |
+
+| But (3 missions) | SLAM (cm) | Référence (cm) |
+|---|---|---|
+| table_1_boite_nord_est | 7,2 / 6,8 / 7,6 | 10,1 / 10,9 / 9,7 |
+| table_2_boite_sud_ouest | 11,4 / 11,8 / 11,3 | 17,7 / 17,8 / 17,9 |
+| table_3_cylindre | 2,1 / 1,7 / 1,5 | 4,8 / 8,2 / 4,9 |
+| table_4_coin_sud_est | 8,5 / 8,8 / 8,6 | 12,6 / 12,9 / 13,4 |
+| station_depart (retour) | 1,2 / 1,0 / 1,2 | 9,1 / 2,0 / 7,2 |
+
+**Résultat contre-intuitif : la carte parfaite donne de moins bons arrêts que la carte SLAM.** Les erreurs
+sont très répétables par table (biais systématique, pas du bruit). Diagnostic mené :
+
+- LiDAR : chacun des 273 rayons comparé à un lancer de rayons sur la géométrie réelle : écart médian
+  0,7–0,8 cm (= bruit simulé de 1 cm), aucun décalage angulaire. Horodatage du scan exact (décalage optimal
+  0,00 s en rotation à 0,5 rad/s) ; `/odom` aussi (0,00 s).
+- AMCL **à l'arrêt** : robot téléporté sur chaque table, AMCL initialisé sur la vraie pose, 20 mises à jour
+  sans mouvement : dérive de 0,8 à 1,8 cm (5 cm à table_2, géométrie peu contraignante : face à une boîte
+  et un mur). Le filtre et la carte sont donc cohérents.
+- AMCL **pendant la navigation** : écart localisation/réel de 5 à 14 cm à l'arrivée, avec trois réglages
+  différents (alpha 0,05–0,2, `sigma_hit` 0,05–0,2, 60 ou 120 rayons) : mêmes erreurs aux mêmes tables.
+  Des mises à jour forcées à l'arrêt ne les corrigent pas (filtre convergé sur une pose décalée).
+
+L'erreur se forme donc **pendant le déplacement**, et la carte SLAM — construite à partir des mêmes scans
+en mouvement — la compense en partie. **Cause racine non identifiée à ce stade.** Pistes : horodatage de
+la TF `odom → base_footprint` (non mesuré), modèle de mouvement d'AMCL face aux rotations sur place,
+localisation par recalage de scans (`slam_toolbox` en mode localisation) à la place d'AMCL.
 
 ## Modèle physique des roues
 
