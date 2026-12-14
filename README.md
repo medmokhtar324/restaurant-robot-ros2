@@ -149,6 +149,29 @@ en mouvement — la compense en partie. **Cause racine non identifiée à ce sta
 la TF `odom → base_footprint` (non mesuré), modèle de mouvement d'AMCL face aux rotations sur place,
 localisation par recalage de scans (`slam_toolbox` en mode localisation) à la place d'AMCL.
 
+### Essai : cartographie plus lente avec plus de fermetures de boucle (non retenu)
+
+Parcours d'exploration fait deux fois à 0,15 m/s et 0,3 rad/s, au lieu d'une fois à 0,25 m/s et 0,5 rad/s
+(20 points sur 20 atteints en 660 s). Réglages slam_toolbox modifiés :
+
+- seuils `minimum_travel_distance` et `minimum_travel_heading` à 0,1 ;
+- `loop_search_maximum_distance` à 4,0 ;
+- `loop_match_minimum_chain_size` à 6 ;
+- réponses minimales de fermeture de boucle à 0,30 / 0,40.
+
+Résultat comparé à la géométrie du SDF :
+
+| Carte | Écart moyen | 95 % | Max | Murs intérieurs (réel ±4,0 / ±3,0 m) |
+|---|---|---|---|---|
+| `validation` (actuelle) | 3,1 cm | 9,8 cm | 14,8 cm | à ~3 cm près |
+| cartographie lente | 8,4 cm | 28,4 cm | 48,4 cm | +3,86 / −3,74 / +2,83 / −2,62 m |
+
+La carte lente est nettement moins bonne : les fermetures de boucle plus permissives ont introduit de
+fausses corrections et resserré la salle. **On garde la carte actuelle et les réglages slam_toolbox
+d'origine.** Seul le script d'exploration garde ses nouveaux paramètres (`v_lin`, `v_ang`, `passages`,
+avec les anciennes valeurs par défaut). Une carte à 2,5 cm de résolution n'était pas meilleure non plus
+(3,0 / 9,3 / 13,0 cm).
+
 ## Modèle physique des roues
 
 Les roues motrices ont pour **collision une sphère R75** ; le visuel reste le maillage CAO de la roue
@@ -174,3 +197,20 @@ Sur le robot réel, un écart de voie analogue (pneus larges, déformation) se c
   désactivée dans Nav2.
 - **Machine sans GPU** (rendu logiciel) : caméras limitées à 160×120 à 10 Hz (voir le banc d'essai ci-dessus).
   La simulation tourne à environ 1,0× le temps réel sans RViz, et un peu moins avec RViz ou la fenêtre Gazebo.
+
+## Perspectives
+
+**Approche finale par marqueur ArUco (non codée).** Nav2 + AMCL amène le robot à 5–12 cm de la table,
+ce qui ne garantit pas T03 (±10 cm). Piste retenue pour la précision d'arrêt :
+
+1. Placer un marqueur ArUco de taille connue sur chaque table (ou sur son pied, à hauteur de caméra),
+   avec un identifiant par table.
+2. Nav2 amène le robot à un point d'approche, à environ 0,5–0,8 m devant le marqueur.
+3. Un nœud de vision (OpenCV `cv2.aruco`, image couleur de la caméra avant) estime la pose du marqueur
+   dans `base_footprint`, puis un asservissement visuel simple (contrôleur proportionnel sur la distance
+   et l'angle) fait les derniers centimètres à basse vitesse et s'arrête à la pose cible.
+4. Contrôle par la vérité terrain en simulation : erreur visée < 3 cm et < 3°, indépendante de la carte.
+
+Prérequis : relier le flux couleur de la caméra avant (le capteur `rgbd_camera` le produit, mais seule la
+profondeur passe aujourd'hui par le pont ROS–Gazebo), la texture
+du marqueur dans le monde Gazebo, et la calibration intrinsèque (fournie par `camera_info`).
