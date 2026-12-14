@@ -64,8 +64,9 @@
     Camera de profondeur simulee (Gazebo Harmonic, capteur rgbd_camera), montee dans l'enveloppe RS-135.
       <name>_link          : repere du capteur, convention robot (X devant, Z haut) ; Gazebo vise selon +X
       <name>_optical_frame : convention optique ROS (Z devant, X droite, Y bas) ; repere des images
-    Sujets gz (prefixe <name>) : image, depth_image, points, camera_info -> ROS via pont_ros_gz.yaml :
-      /<name>/depth/image_raw, /<name>/camera_info (repere optique), /<name>/points (repere <name>_link).
+    Sujets gz (prefixe <name>) : depth_image, camera_info -> ROS via pont_ros_gz.yaml :
+      /<name>/depth/image_raw, /<name>/depth/camera_info (repere optique) ; depth_image_proc
+      (restaurant_robot_gazebo/launch/monde.launch.py) en tire /<name>/points (repere optique).
     pitch > 0 : camera inclinee vers le sol.
   -->
   <xacro:macro name="depth_camera" params="name pitch">
@@ -87,9 +88,9 @@
       <sensor name="${name}" type="rgbd_camera">
         <topic>${name}</topic>
         <!-- Repere des messages : voir le commentaire de gz_frame_id du LiDAR (avertissement sdformat sans effet).
-             Gazebo l'applique a TOUS les messages du capteur. Correct pour l'image de profondeur et camera_info
-             (convention optique), mais le nuage "points" est calcule en convention X devant / Z haut :
-             son repere est corrige en ${name}_link par restaurant_robot_gazebo/src/nuage_repere_relais.cpp. -->
+             Gazebo l'applique a TOUS les messages du capteur : correct pour l'image de profondeur et camera_info
+             (convention optique). Le nuage Gazebo "points" (calcule en convention X devant / Z haut, donc
+             incoherent avec ce repere) n'est pas utilise : le nuage est calcule par depth_image_proc. -->
         <gz_frame_id>${name}_optical_frame</gz_frame_id>
         <update_rate>${depth_cam_rate}</update_rate>
         <always_on>true</always_on>

@@ -20,21 +20,20 @@
   gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS
 
-# Cameras de profondeur RS-135 simulees (rgbd_camera, 320x240, 10 Hz, 0,2-6 m)
+# Cameras de profondeur RS-135 simulees (rgbd_camera, 160x120, 10 Hz, 0,2-6 m)
 #   camera_front : horizontale ; camera_down : inclinee de 35 deg vers le sol.
 # Image de profondeur : 32FC1 (metres) ; repere des messages : <camera>_optical_frame.
-# (L'image couleur n'est pas reliee vers ROS pour economiser le CPU.)
+# camera_info sous depth/ (meme espace de noms que l'image, attendu par depth_image_proc).
+# Nuage de points : calcule cote ROS par depth_image_proc (monde.launch.py) -> /<camera>/points.
+# Ni l'image couleur ni le nuage Gazebo ne sont relies : Gazebo ne les calcule pas sans abonne (CPU).
+# Banc d'essai (VM 4 vCPU sans GPU) : nuage Gazebo 320x240 -> ~2 Hz recus en Best Effort (messages de
+# 2,4 Mo fragmentes) ; depth_image_proc 160x120 -> 10 Hz (Best Effort et Reliable), RTF 1,0.
 - ros_topic_name: "/camera_front/depth/image_raw"
   gz_topic_name: "/camera_front/depth_image"
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-- ros_topic_name: "/camera_front/points_gz"   # repere corrige par nuage_repere_relais -> /camera_front/points
-  gz_topic_name: "/camera_front/points"
-  ros_type_name: "sensor_msgs/msg/PointCloud2"
-  gz_type_name: "gz.msgs.PointCloudPacked"
-  direction: GZ_TO_ROS
-- ros_topic_name: "/camera_front/camera_info"
+- ros_topic_name: "/camera_front/depth/camera_info"
   gz_topic_name: "/camera_front/camera_info"
   ros_type_name: "sensor_msgs/msg/CameraInfo"
   gz_type_name: "gz.msgs.CameraInfo"
@@ -45,12 +44,7 @@
   ros_type_name: "sensor_msgs/msg/Image"
   gz_type_name: "gz.msgs.Image"
   direction: GZ_TO_ROS
-- ros_topic_name: "/camera_down/points_gz"    # repere corrige par nuage_repere_relais -> /camera_down/points
-  gz_topic_name: "/camera_down/points"
-  ros_type_name: "sensor_msgs/msg/PointCloud2"
-  gz_type_name: "gz.msgs.PointCloudPacked"
-  direction: GZ_TO_ROS
-- ros_topic_name: "/camera_down/camera_info"
+- ros_topic_name: "/camera_down/depth/camera_info"
   gz_topic_name: "/camera_down/camera_info"
   ros_type_name: "sensor_msgs/msg/CameraInfo"
   gz_type_name: "gz.msgs.CameraInfo"

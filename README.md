@@ -27,16 +27,32 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard                   # téléo
 | Capteur | Repère(s) | Sujets ROS |
 |---|---|---|
 | LiDAR 2D RS-119 (±68°, vers l'avant) | `lidar_link` | `/scan` |
-| Caméra de profondeur RS-135 n°1, horizontale | `camera_front_link`, `camera_front_optical_frame` | `/camera_front/depth/image_raw`, `/camera_front/camera_info`, `/camera_front/points` |
-| Caméra de profondeur RS-135 n°2, inclinée de 35° vers le sol | `camera_down_link`, `camera_down_optical_frame` | `/camera_down/depth/image_raw`, `/camera_down/camera_info`, `/camera_down/points` |
+| Caméra de profondeur RS-135 n°1, horizontale | `camera_front_link`, `camera_front_optical_frame` | `/camera_front/depth/image_raw`, `/camera_front/depth/camera_info`, `/camera_front/points` |
+| Caméra de profondeur RS-135 n°2, inclinée de 35° vers le sol | `camera_down_link`, `camera_down_optical_frame` | `/camera_down/depth/image_raw`, `/camera_down/depth/camera_info`, `/camera_down/points` |
 
 Les deux caméras sont dans l'enveloppe avant commune de la CAO (`camera_depth_link`, z = 0,21 m) :
-capteurs Gazebo `rgbd_camera` 320×240, 10 Hz, portée 0,2–6 m (paramètres provisoires dans
+capteurs Gazebo `rgbd_camera` 160×120, 10 Hz, portée 0,2–6 m (paramètres provisoires dans
 `restaurant_robot_description/xacro/params_capteurs_provisoires.xacro`).
 
-L'image de profondeur et `camera_info` sont dans le repère optique. Le nuage de points de Gazebo est
-calculé en convention robot (X devant) : le nœud `nuage_repere_relais` (paquet `restaurant_robot_gazebo`)
-corrige son `frame_id` en `<caméra>_link`.
+Seuls l'image de profondeur et `camera_info` (repère optique) sont reliés depuis Gazebo. Le nuage
+`/<caméra>/points` est calculé côté ROS par `depth_image_proc` (`point_cloud_xyz`, lancé par
+`restaurant_robot_gazebo/launch/monde.launch.py`), comme il le serait sur le robot réel.
+Dépendance : `sudo apt install ros-jazzy-depth-image-proc`.
+
+Choix de la chaîne (banc d'essai sur la VM 4 vCPU sans GPU, monde validation) :
+
+| Variante | Nuages reçus (Best Effort) | RTF |
+|---|---|---|
+| Nuage Gazebo 320×240 (+ correction du repère) | 1,8 / 2,7 Hz | 0,96 |
+| depth_image_proc 320×240 | 1,5 / 1,7 Hz (10 Hz en Reliable) | 1,00 |
+| Nuage Gazebo 160×120 (+ correction du repère) | 10 / 10 Hz | 1,00 |
+| **depth_image_proc 160×120 (retenu)** | **10 / 10 Hz** | **1,00** |
+| depthimage_to_laserscan 160×120 (caméra avant seule) | 10 Hz (LaserScan) | 1,00 |
+
+En 320×240, les nuages (1,2 à 2,4 Mo) sont fragmentés et perdus par les abonnés Best Effort (costmaps Nav2).
+En 160×120, toutes les variantes atteignent 10 Hz avec une charge CPU comparable (dominée par le rendu
+des caméras). depth_image_proc est retenu pour trois raisons : même chaîne que sur le robot réel, repère
+correct sans correction, messages plus petits (xyz seul).
 
 ## Limites connues
 
@@ -48,6 +64,5 @@ corrige son `frame_id` en `<caméra>_link`.
   d'obstacle égale à la hauteur du robot.
 - **LiDAR aveugle vers l'arrière et sur les côtés** (champ ±68°, imposé par la coque) : marche arrière
   désactivée dans Nav2.
-- **Machine sans GPU** (rendu logiciel) : la simulation tourne à environ 0,8× le temps réel. Les nuages de
-  points des caméras arrivent à environ 2 Hz seulement (au lieu de 10 Hz), alors que les images de
-  profondeur arrivent à environ 8 Hz.
+- **Machine sans GPU** (rendu logiciel) : caméras limitées à 160×120 à 10 Hz (voir le banc d'essai ci-dessus).
+  La simulation tourne à environ 1,0× le temps réel sans RViz, et un peu moins avec RViz ou la fenêtre Gazebo.
