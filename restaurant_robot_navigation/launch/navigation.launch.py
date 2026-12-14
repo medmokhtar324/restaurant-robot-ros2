@@ -6,18 +6,31 @@ Mode 2 - localisation sur une carte enregistree (map_server + AMCL) :
     ros2 launch restaurant_robot_navigation navigation.launch.py slam:=false world:=validation
     (carte par defaut : maps/<world>.yaml ; autre carte : map:=/chemin/carte.yaml)
 
-Repere "map" : slam_toolbox le place a la pose de depart du robot. Une carte enregistree puis
-rechargee suppose donc que le robot reparte de la meme pose d'apparition (AMCL initialise en 0,0,0).
+Repere "map" = repere du monde Gazebo. slam_toolbox place la carte a la pose de depart du robot : la
+carte enregistree est ensuite recalee dans le repere du monde (champ origin du .yaml decale de la pose
+d'apparition, cap nul). AMCL est initialise a la pose d'apparition du monde (poses_apparition.yaml).
 Chaine de commande : controller_server -> cmd_vel_nav -> velocity_smoother -> /cmd_vel.
 """
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
+import yaml
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+
+
+def _amcl(context, params):
+    """AMCL initialise a la pose d'apparition du monde choisi."""
+    world = LaunchConfiguration('world').perform(context)
+    with open(os.path.join(get_package_share_directory('restaurant_robot_gazebo'), 'config',
+                           'poses_apparition.yaml')) as f:
+        p = yaml.safe_load(f).get(world, {'x': 0.0, 'y': 0.0, 'yaw': 0.0})
+    pose = {'x': float(p['x']), 'y': float(p['y']), 'z': 0.0, 'yaw': float(p['yaw'])}
+    return [Node(package='nav2_amcl', executable='amcl', name='amcl', output='screen',
+                 parameters=[params, {'use_sim_time': True, 'initial_pose': pose}])]
 
 
 def generate_launch_description():
@@ -37,7 +50,7 @@ def generate_launch_description():
     localisation_amcl = GroupAction(condition=UnlessCondition(slam), actions=[
         Node(package='nav2_map_server', executable='map_server', name='map_server', output='screen',
              parameters=[params, sim, {'yaml_filename': LaunchConfiguration('map')}]),
-        Node(package='nav2_amcl', executable='amcl', name='amcl', output='screen', parameters=[params, sim]),
+        OpaqueFunction(function=_amcl, args=[params]),
         Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
              name='lifecycle_manager_localisation', output='screen',
              parameters=[sim, {'autostart': True, 'node_names': ['map_server', 'amcl']}]),

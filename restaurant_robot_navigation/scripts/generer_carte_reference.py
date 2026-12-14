@@ -9,7 +9,8 @@ Carte de REFERENCE (parfaite) d'un monde Gazebo, calculee a partir de la geometr
 Sert a separer les erreurs de NAVIGATION (AMCL + Nav2) des erreurs de la carte SLAM : meme format que
 map_saver_cli (.pgm + .yaml, mode trinary), repere map = repere du monde Gazebo.
 
-- Geometries prises en compte : <collision> box et cylinder des modeles (poses modele/link/collision,
+- Geometries prises en compte : <collision> box et cylinder des modeles, y compris les modeles inclus
+  (<include> model://nom, lus dans --modeles ; poses include/modele/link/collision,
   rotation autour de Z seulement), dont la hauteur recoupe la tranche [z_min, z_max] (par defaut
   0,05-1,3 m : au-dessus du sol, jusqu'a la hauteur du robot). Plans, maillages et spheres ignores.
 - Une cellule est occupee si un point d'echantillonnage interieur (sur-echantillonnage 5 x 5) est dans
@@ -44,11 +45,27 @@ def compose(a, b):
     return (a[0] + c * b[0] - s * b[1], a[1] + s * b[0] + c * b[1], a[2] + b[2], a[3] + b[3])
 
 
-def formes(sdf, z_min, z_max):
+def modeles(sdf, dossiers_modeles):
+    """(element <model>, pose monde, nom) : modeles du monde et modeles inclus (<include> model://...)."""
+    racine = ET.parse(sdf).getroot()
+    for modele in racine.iter('model'):
+        yield modele, pose_of(modele), modele.get('name')
+    for inc in racine.iter('include'):
+        uri = inc.find('uri').text.strip()
+        nom_modele = uri.split('model://', 1)[-1].strip('/')
+        chemins = [os.path.join(d, nom_modele, 'model.sdf') for d in dossiers_modeles]
+        chemin = next((c for c in chemins if os.path.isfile(c)), None)
+        if chemin is None:
+            raise SystemExit(f'modele introuvable : {uri} (cherche dans {dossiers_modeles})')
+        modele = ET.parse(chemin).getroot().find('model')
+        nom = inc.find('name').text.strip() if inc.find('name') is not None else nom_modele
+        yield modele, compose(pose_of(inc), pose_of(modele)), nom
+
+
+def formes(sdf, z_min, z_max, dossiers_modeles=()):
     """Liste de (type, pose monde, dimensions, nom) des collisions retenues."""
     out = []
-    for modele in ET.parse(sdf).getroot().iter('model'):
-        pm = pose_of(modele)
+    for modele, pm, nom in modeles(sdf, dossiers_modeles):
         for link in modele.findall('link'):
             pl = compose(pm, pose_of(link))
             for col in link.findall('collision'):
@@ -65,7 +82,7 @@ def formes(sdf, z_min, z_max):
                     continue
                 if pc[2] + forme[3] / 2 < z_min or pc[2] - forme[3] / 2 > z_max:
                     continue
-                out.append(forme[:3] + (modele.get('name'),))
+                out.append(forme[:3] + (nom,))
     return out
 
 
@@ -78,9 +95,13 @@ def main():
     ap.add_argument('--z-max', type=float, default=1.3)
     ap.add_argument('--depart', type=float, nargs=2, default=(0.0, 0.0), help='point libre de depart (x y)')
     ap.add_argument('--marge', type=float, default=0.2, help='marge autour des obstacles (m)')
+    ap.add_argument('--modeles', nargs='*', default=None,
+                    help='dossiers des modeles model:// (defaut : dossier models/ voisin du monde)')
     a = ap.parse_args()
+    if a.modeles is None:
+        a.modeles = [os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(a.monde))), 'models')]
 
-    obj = formes(a.monde, a.z_min, a.z_max)
+    obj = formes(a.monde, a.z_min, a.z_max, a.modeles)
     if not obj:
         raise SystemExit('aucune geometrie retenue')
     # Emprise : boites englobantes des formes + marge, alignee sur la grille
@@ -135,7 +156,8 @@ def main():
     with open(a.sortie + '.yaml', 'w') as f:
         f.write(f'image: {os.path.basename(a.sortie)}.pgm\nmode: trinary\nresolution: {r}\n'
                 f'origin: [{x0:.3f}, {y0:.3f}, 0]\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.25\n')
-    print(f'{len(obj)} geometries ({", ".join(o[3] for o in obj)}) ; carte {W} x {H} a {r} m, '
+    noms = sorted(set(o[3] for o in obj))
+    print(f'{len(obj)} geometries de {len(noms)} modeles ({", ".join(noms[:12])}{" ..." if len(noms) > 12 else ""}) ; carte {W} x {H} a {r} m, '
           f'origine ({x0:.3f}, {y0:.3f}) -> {a.sortie}.yaml')
 
 

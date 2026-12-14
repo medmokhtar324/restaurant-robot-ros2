@@ -23,8 +23,13 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard                   # téléo
 ```
 
 Cartographie (slam_toolbox) : voir `restaurant_robot_navigation/maps/LISEZMOI.md`. Cartes disponibles :
-`maps/validation.yaml` (SLAM), `maps/validation_reference.yaml` (référence calculée depuis le SDF). Points de service (tables) du monde validation :
-`restaurant_robot_gazebo/config/points_validation.yaml`.
+`maps/validation.yaml` et `maps/restaurant.yaml` (SLAM), `maps/validation_reference.yaml` et
+`maps/restaurant_reference.yaml` (références calculées depuis le SDF). Points de service (tables) :
+`restaurant_robot_gazebo/config/points_<world>.yaml`.
+
+Carte SLAM du restaurant comparée à sa référence : écart des cellules occupées moyen 2,1 cm, 95 % 5 cm,
+max 10 cm (même mesure pour validation : 4,0 / 15 / 20 cm). Le fond de la cuisine n'est pas parcouru :
+c'est un couloir de 2,5 × 10 m où le recalage, avec un LiDAR à ±68°, déformait la carte (premier essai).
 
 ## Capteurs simulés
 
@@ -103,6 +108,22 @@ Mission complète du monde validation (VM 4 vCPU sans GPU, sans fenêtres) :
 | table_2_boite_sud_ouest | succès | 1 | 18,2 | 4,88 | 6,0 | 6,0 | OK |
 | station_depart (retour) | succès | 1 | 9,4 | 2,17 | 7,4 | 7,6 | OK |
 | **Total** | **5/5** | | **77,4** (temps simulé) | **16,23** | | | |
+
+Mission complète du monde **restaurant** (14 × 10 m, cuisine, 9 tables avec chaises, 4 tables servies ;
+`world:=restaurant`, carte `maps/restaurant.yaml`). Mission 1, puis mission 2 entre parenthèses :
+
+| But | Résultat | Essais | Durée (s) | Distance (m) | Erreur (cm) | Erreur (°) | T03 (< 10 cm) |
+|---|---|---|---|---|---|---|---|
+| livraison_1_table_1 | succès | 1 | 13,4 (13,2) | 4,82 | 7,3 (7,6) | 4,4 (2,4) | OK |
+| livraison_2_table_5 | succès | 1 | 14,2 (13,5) | 4,14 | 3,8 (3,7) | 4,6 (4,0) | OK |
+| livraison_3_table_7 | succès | 1 | 13,4 (13,0) | 4,18 | 5,6 (6,5) | 4,8 (4,2) | OK |
+| livraison_4_table_9 | succès | 1 | 29,6 (30,3) | 5,94 | 4,4 (4,2) | 3,8 (4,1) | OK |
+| station_depart (retour) | succès | 1 | 40,6 (33,1) | 9,50 | 7,3 (8,2) | 4,2 (2,5) | OK |
+| **Total** | **5/5 (5/5)** | | **125,7 (117,5)** (temps simulé) | **28,58** | | | |
+
+Erreur moyenne 5,7 cm (max 8,2 cm), T03 respecté 10/10. Le repère `map` est le repère du monde : la carte
+SLAM, construite à partir de la pose d'apparition (−6,15 ; 0), est recalée (origine du `.yaml` décalée de
+−6,15 m), et AMCL est initialisé à la pose d'apparition du monde (`poses_apparition.yaml`).
 
 Gestion d'échec vérifiée (table placée dans un obstacle) : refusée deux fois par Nav2, ignorée, la mission
 continue puis revient à la base.

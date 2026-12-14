@@ -37,7 +37,7 @@ amcl:
     resample_interval: 1
     transform_tolerance: 0.5
     tf_broadcast: true
-    set_initial_pose: true          # pose initiale = pose d'apparition (surchargee par le launch)
+    set_initial_pose: true          # pose initiale = pose d'apparition (surchargee par navigation.launch.py)
     initial_pose: {x: 0.0, y: 0.0, z: 0.0, yaw: 0.0}
 
 map_server:
